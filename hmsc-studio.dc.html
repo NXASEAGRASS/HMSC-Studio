@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --color-bg:#161826; --color-surface:#232532; --color-text:#e9e9ed;
+  --color-accent:#9184d9; --color-divider:color-mix(in srgb,#e9e9ed 16%,transparent);
+  --color-neutral-100:#f3f5fe; --color-neutral-200:#e4e7f5; --color-neutral-300:#cfd3e5;
+  --color-neutral-400:#b2b6ca; --color-neutral-500:#9397ab; --color-neutral-600:#75798c;
+  --color-neutral-700:#595d6c; --color-neutral-800:#3f424d; --color-neutral-900:#292b31;
+  --color-accent-100:#f5f4ff; --color-accent-200:#e7e5fe; --color-accent-300:#d2cefd;
+  --color-accent-400:#b5abfc; --color-accent-500:#968ae0; --color-accent-600:#796cbf;
+  --color-accent-700:#5d5294; --color-accent-800:#423a6a; --color-accent-900:#2b2741;
+  --font-heading:"Inter",system-ui,sans-serif; --font-body:"Inter",system-ui,sans-serif;
+  --radius-sm:4px; --radius-md:8px;
+}
+html,body{height:100%;margin:0;overflow:auto;background:#161826;color:#e9e9ed;font-family:var(--font-body)}
+*{box-sizing:border-box}
+a{color:var(--color-accent);text-decoration:none}
+a:hover{color:var(--color-accent-400)}
+*::-webkit-scrollbar{width:9px;height:9px}
+*::-webkit-scrollbar-thumb{background:var(--color-neutral-800);border-radius:6px}
+*::-webkit-scrollbar-track{background:transparent}
+input:focus-visible{outline:none;border-color:var(--color-accent)}
+@keyframes hm-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+
+<template id="__bundler_thumbnail">
+  <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="200" fill="#161826"></rect>
+    <g transform="translate(60,52)">
+      <rect x="0" y="0" width="22" height="22" rx="3" fill="#9184d9"></rect>
+      <rect x="29" y="0" width="22" height="22" rx="3" fill="#423a6a"></rect>
+      <rect x="58" y="0" width="22" height="22" rx="3" fill="#5d5294"></rect>
+      <rect x="0" y="29" width="22" height="22" rx="3" fill="#423a6a"></rect>
+      <rect x="29" y="29" width="22" height="22" rx="3" fill="#9184d9"></rect>
+      <rect x="58" y="29" width="22" height="22" rx="3" fill="#2b2741"></rect>
+      <rect x="0" y="58" width="22" height="22" rx="3" fill="#5d5294"></rect>
+      <rect x="29" y="58" width="22" height="22" rx="3" fill="#2b2741"></rect>
+      <rect x="58" y="58" width="22" height="22" rx="3" fill="#9184d9"></rect>
+    </g>
+    <text x="100" y="165" text-anchor="middle" fill="#e9e9ed" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="500">HMSC Studio</text>
+  </svg>
+</template>
+
+<div style="display:grid;grid-template-columns:264px minmax(400px,1fr) clamp(380px,34vw,540px);height:100vh;min-width:1120px;overflow-x:auto;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body)">
+
+  <aside style="display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--color-divider);background:color-mix(in srgb, var(--color-bg) 62%, var(--color-neutral-900))">
+    <div style="padding:18px 18px 12px;display:flex;flex-direction:column;gap:3px">
+      <div style="font-family:var(--font-heading);font-weight:500;font-size:17px;letter-spacing:-0.015em">HMSC Studio</div>
+      <div style="font-size:11px;color:var(--color-neutral-500);line-height:1.4">{{ projectName }}</div>
+    </div>
+    <div style="padding:0 18px 14px;display:flex;flex-direction:column;gap:6px">
+      <div style="height:3px;border-radius:2px;background:var(--color-neutral-900);overflow:hidden">
+        <div style="{{ progressStyle }}"></div>
+      </div>
+      <div style="font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-600)">{{ progressLabel }}</div>
+    </div>
+    <nav style="flex:1;min-height:0;overflow-y:auto;padding:4px 10px 24px;display:flex;flex-direction:column;gap:14px">
+      <sc-for list="{{ rail }}" as="g" hint-placeholder-count="7">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <div style="font-size:9.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-neutral-600);padding:2px 8px 5px">{{ g.label }}</div>
+          <sc-for list="{{ g.steps }}" as="s" hint-placeholder-count="3">
+            <button type="button" onClick="{{ s.go }}" style="{{ s.style }}" style-hover="background:color-mix(in srgb, var(--color-text) 6%, transparent)">
+              <span style="{{ s.dotStyle }}">{{ s.mark }}</span>
+              <span style="flex:1;text-align:left;line-height:1.3">{{ s.title }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-for>
+    </nav>
+  </aside>
+
+  <main style="display:flex;flex-direction:column;min-height:0;min-width:0">
+    <div style="flex:1;min-height:0;overflow-y:auto">
+      <div style="max-width:730px;padding:34px 44px 40px;display:flex;flex-direction:column;gap:22px;animation:hm-in .22s ease both" key="{{ stepKey }}">
+
+        <header style="display:flex;flex-direction:column;gap:9px">
+          <div style="display:flex;align-items:center;gap:9px">
+            <span style="font-size:10px;font-family:ui-monospace,Menlo,monospace;padding:2px 7px;border-radius:4px;background:var(--color-accent-900);color:var(--color-accent-300)">{{ stepBadge }}</span>
+            <span style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-neutral-600)">{{ groupLabel }}</span>
+          </div>
+          <h2 style="font-size:30px;margin:0;letter-spacing:-0.02em;font-weight:600;text-wrap:pretty">{{ stepTitle }}</h2>
+          <div style="height:1px;background:linear-gradient(to right,var(--color-accent),transparent 220px);width:100%"></div>
+        </header>
+
+        <sc-if value="{{ hasVariants }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:11px;color:var(--color-neutral-500)">View</span>
+            <div style="display:inline-flex;gap:2px;padding:2px;border-radius:var(--radius-md);background:var(--color-surface);border:1px solid var(--color-divider)">
+              <sc-for list="{{ variantOpts }}" as="v" hint-placeholder-count="2">
+                <label style="{{ v.style }}"><input type="radio" name="variantmode" checked="{{ v.checked }}" onChange="{{ v.pick }}" style="position:absolute;opacity:0;width:0;height:0"><span>{{ v.label }}</span></label>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ showTeach }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;flex-direction:column;gap:12px;font-size:14.5px;line-height:1.62;color:color-mix(in srgb, var(--color-text) 84%, transparent);text-wrap:pretty">
+            <sc-for list="{{ teach }}" as="t" hint-placeholder-count="2">
+              <p style="margin:0">{{ t.text }}</p>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ hasPlain }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;gap:11px;align-items:flex-start;padding:12px 14px;border-radius:var(--radius-md);border:1px solid var(--color-accent-800);background:color-mix(in srgb, var(--color-accent) 7%, transparent)">
+            <span style="flex:none;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-accent-400);margin-top:3px">In plain terms</span>
+            <span style="font-size:13px;line-height:1.6;color:var(--color-accent-200)">{{ plain }}</span>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ hasCite }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;gap:9px;align-items:baseline;padding:9px 12px;border-radius:var(--radius-md);background:color-mix(in srgb, var(--color-text) 4%, transparent)">
+            <span style="flex:none;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-neutral-600)">Source</span>
+            <span style="font-size:11.5px;line-height:1.5;color:var(--color-neutral-400)">{{ cite }}</span>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ showCompare }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <table style="width:100%;border-collapse:collapse;font-size:12.5px">
+              <thead><tr>
+                <th style="width:23%;text-align:left;padding:6px 8px;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-neutral-600);border-bottom:1px solid var(--color-divider)">Option</th>
+                <th style="width:31%;text-align:left;padding:6px 8px;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-neutral-600);border-bottom:1px solid var(--color-divider)">Choose it when</th>
+                <th style="width:23%;text-align:left;padding:6px 8px;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-neutral-600);border-bottom:1px solid var(--color-divider)">What it costs</th>
+                <th style="width:23%;text-align:left;padding:6px 8px;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-neutral-600);border-bottom:1px solid var(--color-divider)">Failure mode</th>
+              </tr></thead>
+              <tbody>
+                <sc-for list="{{ compareRows }}" as="r" hint-placeholder-count="3">
+                  <tr>
+                    <td style="vertical-align:top;padding:10px 8px;border-bottom:1px solid color-mix(in srgb, var(--color-text) 7%, transparent)"><div style="{{ r.nameStyle }}">{{ r.name }}</div></td>
+                    <td style="vertical-align:top;padding:10px 8px;font-size:12.5px;line-height:1.5;opacity:.85;border-bottom:1px solid color-mix(in srgb, var(--color-text) 7%, transparent)">{{ r.when }}</td>
+                    <td style="vertical-align:top;padding:10px 8px;font-size:12.5px;line-height:1.5;opacity:.85;border-bottom:1px solid color-mix(in srgb, var(--color-text) 7%, transparent)">{{ r.cost }}</td>
+                    <td style="vertical-align:top;padding:10px 8px;font-size:12.5px;line-height:1.5;opacity:.85;border-bottom:1px solid color-mix(in srgb, var(--color-text) 7%, transparent)">{{ r.risk }}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+            <div style="font-size:12px;color:var(--color-neutral-500)">Pick below — the table and the controls drive the same answer.</div>
+          </div>
+        </sc-if>
+
+        <div style="display:flex;flex-direction:column;gap:20px">
+          <sc-for list="{{ fields }}" as="f" hint-placeholder-count="3">
+            <div style="display:flex;flex-direction:column;gap:9px">
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <label style="font-size:13px;font-family:var(--font-heading);font-weight:500">{{ f.label }}</label>
+                <div style="font-size:12px;color:var(--color-neutral-500);line-height:1.5">{{ f.hint }}</div>
+              </div>
+
+              <sc-if value="{{ f.isNum }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;align-items:center;gap:9px">
+                  <input type="number" style="width:130px;min-height:34px;padding:6px 10px;font:inherit;font-size:13.5px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-divider);border-radius:var(--radius-md)" value="{{ f.value }}" onChange="{{ f.onNum }}">
+                  <span style="font-size:12px;color:var(--color-neutral-500)">{{ f.unit }}</span>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ f.isNumRow }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-wrap:wrap;gap:12px">
+                  <sc-for list="{{ f.items }}" as="n" hint-placeholder-count="4">
+                    <div style="display:flex;flex-direction:column;gap:5px;width:142px">
+                      <label style="font-size:12px;color:color-mix(in srgb, var(--color-text) 70%, transparent)">{{ n.label }}</label>
+                      <input type="number" style="width:100%;min-height:34px;padding:6px 10px;font:inherit;font-size:13.5px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-divider);border-radius:var(--radius-md)" value="{{ n.value }}" onChange="{{ n.onNum }}">
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ f.isTextRow }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-wrap:wrap;gap:12px">
+                  <sc-for list="{{ f.items }}" as="n" hint-placeholder-count="3">
+                    <div style="display:flex;flex-direction:column;gap:5px;width:200px">
+                      <label style="font-size:12px;color:color-mix(in srgb, var(--color-text) 70%, transparent)">{{ n.label }}</label>
+                      <input type="text" style="width:100%;min-height:34px;padding:6px 10px;font:inherit;font-size:13.5px;font-family:ui-monospace,Menlo,monospace;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-divider);border-radius:var(--radius-md)" value="{{ n.value }}" onChange="{{ n.onText }}">
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ f.isRadio }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  <sc-for list="{{ f.options }}" as="o" hint-placeholder-count="3">
+                    <label style="{{ o.cardStyle }}" style-hover="border-color:var(--color-neutral-600)">
+                      <input type="radio" name="{{ o.group }}" checked="{{ o.checked }}" onChange="{{ o.pick }}" style="position:absolute;opacity:0;width:0;height:0">
+                      <span style="{{ o.dotStyle }}"></span>
+                      <span style="display:flex;flex-direction:column;gap:3px;min-width:0">
+                        <span style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-family:var(--font-heading);font-weight:500">{{ o.label }}<span style="{{ o.badgeStyle }}">{{ o.badge }}</span></span>
+                        <span style="font-size:12px;line-height:1.5;color:var(--color-neutral-400)">{{ o.note }}</span>
+                        <span style="font-size:11.5px;line-height:1.5;color:var(--color-accent-300);font-style:italic">{{ o.consequence }}</span>
+                      </span>
+                    </label>
+                  </sc-for>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ f.isChecks }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-wrap:wrap;gap:8px">
+                  <sc-for list="{{ f.options }}" as="o" hint-placeholder-count="6">
+                    <label style="{{ o.chipStyle }}" style-hover="border-color:var(--color-neutral-600)">
+                      <input type="checkbox" checked="{{ o.checked }}" onChange="{{ o.pick }}" style="position:absolute;opacity:0;width:0;height:0">
+                      <span style="{{ o.tickStyle }}">{{ o.tick }}</span>
+                      <span style="display:flex;flex-direction:column;gap:1px">
+                        <span style="font-size:13px">{{ o.label }}</span>
+                        <span style="font-size:11px;color:var(--color-neutral-500)">{{ o.note }}</span>
+                      </span>
+                    </label>
+                  </sc-for>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ f.isText }}" hint-placeholder-val="{{ false }}">
+                <input type="text" style="width:100%;min-height:34px;padding:6px 10px;font:inherit;font-size:13.5px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-divider);border-radius:var(--radius-md)" value="{{ f.value }}" onChange="{{ f.onText }}">
+              </sc-if>
+
+              <sc-if value="{{ f.isList }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column;gap:7px">
+                  <textarea style="width:100%;min-height:96px;padding:9px 11px;font:inherit;font-size:13px;font-family:ui-monospace,Menlo,monospace;line-height:1.6;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-divider);border-radius:var(--radius-md);resize:vertical" value="{{ f.value }}" onChange="{{ f.onText }}"></textarea>
+                  <div style="font-size:11.5px;color:var(--color-neutral-500)">{{ f.foot }}</div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ f.isCovs }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  <sc-for list="{{ f.rows }}" as="c" hint-placeholder-count="4">
+                    <div style="display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:9px 11px;border:1px solid var(--color-neutral-800);border-radius:var(--radius-md);background:var(--color-surface)">
+                      <div style="display:flex;flex-direction:column;gap:3px;flex:1 1 190px;min-width:180px">
+                        <input type="text" style="width:100%;min-height:30px;padding:4px 9px;font:inherit;font-size:13px;font-family:ui-monospace,Menlo,monospace;color:var(--color-text);background:var(--color-bg);border:1px solid var(--color-divider);border-radius:6px" value="{{ c.name }}" onChange="{{ c.rename }}">
+                        <span style="font-size:10.5px;color:var(--color-neutral-500);line-height:1.4">{{ c.note }}</span>
+                      </div>
+                      <div style="display:flex;gap:4px;flex:none">
+                        <sc-for list="{{ c.types }}" as="ty" hint-placeholder-count="3">
+                          <button type="button" onClick="{{ ty.pick }}" style="{{ ty.style }}">{{ ty.label }}</button>
+                        </sc-for>
+                      </div>
+                      <div style="display:flex;gap:6px;align-items:center;flex:none;margin-left:auto">
+                        <button type="button" onClick="{{ c.toggleQuad }}" style="{{ c.quadStyle }}">x²</button>
+                        <button type="button" onClick="{{ c.toggleGap }}" style="{{ c.gapStyle }}">gaps</button>
+                        <button type="button" onClick="{{ c.remove }}" style="border:0;background:transparent;color:var(--color-neutral-600);cursor:pointer;font:inherit;font-size:14px;padding:2px 5px" style-hover="color:var(--color-accent-300)">✕</button>
+                      </div>
+                    </div>
+                  </sc-for>
+                  <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;padding-top:2px">
+                    <button type="button" onClick="{{ f.add }}" style="padding:6px 11px;border-radius:var(--radius-md);border:1px solid var(--color-accent);background:transparent;color:var(--color-accent);cursor:pointer;font:inherit;font-size:12px">+ Blank covariate</button>
+                    <sc-for list="{{ f.presets }}" as="p" hint-placeholder-count="6">
+                      <button type="button" onClick="{{ p.add }}" style="padding:6px 10px;border-radius:var(--radius-md);border:1px solid var(--color-neutral-800);background:transparent;color:var(--color-neutral-400);cursor:pointer;font:inherit;font-size:12px" style-hover="border-color:var(--color-neutral-600);color:var(--color-text)">+ {{ p.label }}</button>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{ hasWarnings }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:8px;padding-top:4px">
+            <div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-neutral-600)">Consequences of what you just picked</div>
+            <sc-for list="{{ warnings }}" as="w" hint-placeholder-count="2">
+              <div style="{{ w.boxStyle }}">
+                <span style="{{ w.badgeStyle }}">{{ w.level }}</span>
+                <span style="font-size:12.5px;line-height:1.55;flex:1">{{ w.text }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+      </div>
+    </div>
+
+    <footer style="display:flex;align-items:center;gap:12px;padding:13px 44px;border-top:1px solid var(--color-divider);background:color-mix(in srgb, var(--color-bg) 62%, var(--color-neutral-900))">
+      <button type="button" onClick="{{ prev }}" disabled="{{ atStart }}" style="{{ backStyle }}">Back</button>
+      <button type="button" onClick="{{ next }}" disabled="{{ atEnd }}" style="{{ nextStyle }}">Next step</button>
+      <div style="flex:1"></div>
+      <div style="font-size:11.5px;color:var(--color-neutral-500)">{{ footerNote }}</div>
+    </footer>
+  </main>
+
+  <section style="display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--color-divider);background:color-mix(in srgb, var(--color-bg) 42%, var(--color-neutral-900))">
+    <div style="display:flex;align-items:center;gap:5px;padding:12px 14px 0;flex-wrap:wrap">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="8">
+        <button type="button" onClick="{{ t.go }}" style="{{ t.style }}" style-hover="color:var(--color-text)">{{ t.label }}<span style="{{ t.dotStyle }}"></span></button>
+      </sc-for>
+    </div>
+    <div style="padding:10px 14px 8px;display:flex;align-items:center;gap:10px">
+      <div style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0">
+        <div style="font-size:11px;color:var(--color-neutral-500);line-height:1.4">{{ tabHint }}</div>
+        <sc-if value="{{ hasHlNote }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:10.5px;color:var(--color-accent-300);line-height:1.4">{{ hlNote }}</div>
+        </sc-if>
+      </div>
+      <button type="button" onClick="{{ copy }}" style="padding:5px 9px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--color-accent);cursor:pointer;font:inherit;font-size:12px" style-hover="background:color-mix(in srgb, var(--color-accent) 10%, transparent)">{{ copyLabel }}</button>
+    </div>
+    <div style="flex:1;min-height:0;overflow:auto;padding:0 14px 18px">
+      <sc-if value="{{ showCard }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <sc-for list="{{ cardRows }}" as="c" hint-placeholder-count="8">
+            <div style="{{ c.rowStyle }}">
+              <div style="font-size:11px;color:var(--color-neutral-500);width:150px;flex:none;line-height:1.45">{{ c.k }}</div>
+              <div style="font-size:12.5px;line-height:1.45;flex:1;min-width:0">{{ c.v }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ showCode }}" hint-placeholder-val="{{ true }}">
+        <pre style="margin:0;font:12px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;color:var(--color-neutral-200);tab-size:2"><sc-for list="{{ codeLines }}" as="cl" hint-placeholder-count="24"><code style="{{ cl.style }}">{{ cl.text }}</code></sc-for></pre>
+      </sc-if>
+    </div>
+  </section>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;projectName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;A joint species distribution model, from scratch&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;teachingDepth&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;full&quot;,&quot;brief&quot;,&quot;off&quot;],&quot;default&quot;:&quot;full&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Teaching&quot;},&quot;plainSummaries&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Teaching&quot;},&quot;showRisks&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Teaching&quot;},&quot;codeComments&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;verbose&quot;,&quot;minimal&quot;],&quot;default&quot;:&quot;verbose&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Generated R&quot;}}">
+class Component extends DCLogic {
+  static PRESETS = [
+    {r:'temperature',type:'cont'}, {r:'precipitation',type:'cont'}, {r:'elevation',type:'cont'},
+    {r:'depth',type:'cont'}, {r:'canopy_cover',type:'cont'}, {r:'soil_ph',type:'cont'},
+    {r:'habitat',type:'factor'}, {r:'season',type:'factor'}, {r:'method',type:'factor'},
+    {r:'effort',type:'offset'}
+  ];
+
+  static HL = {
+    orient:   { tab:'setup', all:true },
+    install:  { tab:'setup', all:true },
+    tables:   { tab:'setup', all:true },
+    inventory:{ tab:'s1', ranges:[[/^# 1 . Data/, /^# 2 . Response Y/]] },
+    response: { tab:'s1', ranges:[[/^# 2 . Response Y/, /^# 3 . Fixed effects/]] },
+    covs:     { tab:'s1', ranges:[[/^# 3 . Fixed effects/, /^# 4 . Study design/]] },
+    missing:  { tab:'s1', ranges:[[/^# Missing values in/, /^# Freeze the analysis-ready/], [/^# Secondary model: complete/, null]] },
+    collin:   { tab:'s1', lines:[/^print\(round\(cor\(XData/, /^# collinearity check/, /^# Residualising/, /^#   XData\$/] },
+    traits:   { tab:'s1', ranges:[[/. Traits -----/, /. (Phylogeny|Assemble) -----/]] },
+    phylo:    { tab:'s1', ranges:[[/. Phylogeny -----/, /. Assemble -----/]] },
+    ran:      { tab:'s1', ranges:[[/^# 4 . Study design/, /. (Traits|Phylogeny|Assemble) -----/]] },
+    spatial:  { tab:'s1', lines:[/sData|constructKnots|^xy2? <-|^rownames\(xy/, /sMethod|nfMax|minKnotDist/] },
+    priors:   { tab:'s1', lines:[/setPriors|^# Informative prior|^stop\("Custom priors|^# m <- setPriors|^str\(list\(|^# NOTE: a1|a1 = a2/] },
+    mcmc:     { tab:'s2', all:true },
+    converge: { tab:'s3', ranges:[[/^# 1 . Convergence/, /^# 2 . Posterior predictive/]] },
+    cv:       { tab:'s3', ranges:[[/^# 3 . Blocked cross-validation/, /^# 4 . Is Omega/]] },
+    interpret:{ tab:'s4', all:true },
+    predict:  { tab:'s5', all:true },
+    handoff:  { tab:'s0', all:true }
+  };
+
+  state = {
+    i: 0, tab: 'setup', copied: false, variant: {},
+    a: {
+      goals: ['assoc','env'],
+      unit: 'plot',
+      dataFile: 'data/community.csv',
+      groupCol: 'site', timeCol: 'year',
+      setup: ['r','hmsc'],
+      spNames: 'species_a, species_b, species_c, species_d, species_e, species_f,\nspecies_g, species_h, species_i, species_j, species_k, species_l',
+      nUnits: 300, nGroups: 30, nTimes: 4, rarePrev: 4, commonPrev: 55,
+      response: 'pa', yNA: 'no',
+      covs: [
+        {id:1, r:'temperature', type:'cont', quad:true, gap:false},
+        {id:2, r:'habitat', type:'factor', quad:false, gap:false},
+        {id:3, r:'season', type:'factor', quad:false, gap:false},
+        {id:4, r:'effort', type:'offset', quad:false, gap:false}
+      ],
+      nextId: 5,
+      missHandling: 'drop',
+      collin: 'drop', traits: 'none', phylo: 'none',
+      ranLevels: ['sample','group'], spatial: 'spatial', timeMode: 'random',
+      nfMax: 5, priors: 'default',
+      samples: 250, thin: 10, chains: 4, transientMult: 500,
+      rhat: 1.05, ess: 400,
+      cv: 'both', nfolds: 5, cvExtras: [],
+      outputs: ['vp','beta','omega','ladder','fit'],
+      preds: ['gradient','sites'], external: [],
+      handoff: []
+    }
+  };
+
+  set = (k, v) => this.setState(s => ({ prev: s.a, a: { ...s.a, [k]: v }, copied: false }));
+  toggle = (k, v) => this.setState(s => {
+    const cur = s.a[k] || [];
+    const nx = cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v];
+    return { prev: s.a, a: { ...s.a, [k]: nx }, copied: false };
+  });
+  patchCov = (id, p) => this.setState(s => ({ prev: s.a, copied:false,
+    a: { ...s.a, covs: s.a.covs.map(c => c.id === id ? { ...c, ...p } : c) } }));
+  addCov = (r, type) => this.setState(s => ({ prev: s.a, copied:false,
+    a: { ...s.a, nextId: s.a.nextId + 1,
+         covs: [...s.a.covs, { id: s.a.nextId, r: r || ('covariate_' + s.a.nextId), type: type || 'cont', quad:false, gap:false }] } }));
+  delCov = (id) => this.setState(s => ({ prev: s.a, copied:false,
+    a: { ...s.a, covs: s.a.covs.filter(c => c.id !== id) } }));
+
+  // ── derived ─────────────────────────────────────────────────────────
+  // Anything that becomes an R identifier or a CSV column name has to
+  // survive read.csv()'s check.names round-trip, so it is sanitised here
+  // rather than trusted from the text field.
+  static rn(s) {
+    let x = String(s == null ? '' : s).trim()
+      .replace(/[^A-Za-z0-9._]+/g, '_').replace(/_{2,}/g, '_').replace(/^_+|_+$/g, '');
+    if (!x) return '';
+    if (!/^[A-Za-z]/.test(x)) x = 'x' + x;
+    return x;
+  }
+  sp() {
+    return String(this.state.a.spNames || '').split(/[,\n]/)
+      .map(s => Component.rn(s)).filter(Boolean);
+  }
+  liveCovs(a) {
+    a = a || this.state.a;
+    return (a.covs || []).map(c => ({ ...c, r: Component.rn(c.r) })).filter(c => c.r);
+  }
+  gapCovs(a) { return this.liveCovs(a).filter(c => c.gap); }
+  unit() { return this.state.a.unit || 'unit'; }
+  U() { const u = this.unit(); return u.charAt(0).toUpperCase() + u.slice(1); }
+  gcol() { return Component.rn(this.state.a.groupCol) || 'site'; }
+  tcol() { return Component.rn(this.state.a.timeCol) || 'year'; }
+  hasGroup() { return this.state.a.ranLevels.includes('group'); }
+
+  withA(a, fn) {
+    const cur = this.state.a; this.state.a = a;
+    try { return fn(); } finally { this.state.a = cur; }
+  }
+  diffAll() {
+    if (!this.state.prev) return null;
+    const out = {}; let any = false;
+    ['setup','s0','s1','s2','s3','s4','s5'].forEach(t => {
+      const now = this.codeFor(t).split('\n');
+      const was = this.withA(this.state.prev, () => this.codeFor(t)).split('\n');
+      const idx = [];
+      for (let k = 0; k < Math.max(now.length, was.length); k++) if (now[k] !== was[k]) idx.push(k);
+      if (idx.length) { out[t] = idx; any = true; }
+    });
+    return any ? out : null;
+  }
+
+  // ── steps ───────────────────────────────────────────────────────────
+  allSteps() {
+    const a = this.state.a, u = this.unit(), U = this.U(), g = this.gcol(), t = this.tcol();
+    const ns = this.sp().length, gaps = this.gapCovs();
+    const steps = [
+
+      { id:'orient', group:'0 · Start here', title:'What HMSC is, and whether you need it',
+        plain:'HMSC fits every species in your dataset at once, then tells you what is left over after the environment has been accounted for. That leftover is the co-occurrence signal.',
+        teach:[
+          'A species distribution model asks: where does this one species occur, given the environment? A joint species distribution model asks the same question for every species at once, and adds a second one — after the environment has done its work, are there species that still turn up together, or still avoid each other, more than chance allows? HMSC (Hierarchical Modelling of Species Communities) is the best-supported implementation of that idea, and it is an R package you can install today.',
+          'It does four things that separate single-species models cannot. It borrows strength across species, so a rarely-detected species is estimated partly from what the community as a whole does. It estimates a residual association matrix, Omega, which is the co-occurrence answer. It can use traits and phylogeny to explain why species differ in their responses. And it can decompose each species\u2019 explained variation into environment, sampling design, space and time.',
+          'What it does not do: prove interactions. A positive residual association means two species co-occur more than your covariates explain. That may be facilitation, a shared prey field, or — most often — a driver you did not measure. Every honest HMSC paper says this out loud, and so should yours.',
+          'Work left to right through this wizard. Every answer rewrites the R scripts on the right immediately, so you can watch a decision turn into code. Nothing here needs your data to exist yet: the S0 tab writes a simulated dataset with exactly the columns the rest of the pipeline expects, so you can run the whole thing today.'
+        ],
+        fields:[
+          { key:'goals', type:'checks', label:'What do you want out of the model?', hint:'This shapes the advice, the outputs and the scripts. Pick everything that applies.',
+            options:[
+              {v:'assoc', label:'Species co-occurrence', note:'the Omega matrix'},
+              {v:'env', label:'Species\u2013environment responses', note:'the Beta coefficients'},
+              {v:'traits', label:'Why species differ', note:'traits and phylogeny'},
+              {v:'change', label:'Change over time', note:'directional trend'},
+              {v:'predict', label:'Prediction / mapping', note:'new sites or a grid'},
+              {v:'transfer', label:'Honest transferability', note:'blocked cross-validation'}
+            ]},
+          { key:'__names', type:'textrow', label:'Name your study', hint:'Used throughout the wizard and written into the scripts.',
+            items:[
+              {k:'unit', label:'One row of data is one\u2026'},
+              {k:'groupCol', label:'Spatial grouping column'},
+              {k:'timeCol', label:'Time column'}
+            ]}
+        ]},
+
+      { id:'install', group:'0 · Start here', title:'Install it, and lay out the project',
+        plain:'Four folders, seven scripts, one rule: nothing that takes hours to run lives in the same file as something you want to re-read.',
+        teach:[
+          'Hmsc is a CRAN package: install.packages("Hmsc") and you are done. The Setup tab on the right has the full block, including the handful of companion packages the later scripts use — coda for convergence diagnostics, corrplot for the association figure, ape if you want a phylogeny, terra if you want to predict onto a map.',
+          'The folder layout matters more than beginners expect. A fitted HMSC object is large and slow to produce, so you want it written to disk once and read back by everything downstream. Splitting the work into numbered scripts — simulate, define, fit, diagnose, interpret, predict — means you can re-read the model specification in seconds without re-running a fit that took a day, and it means the expensive step has exactly one owner.',
+          'Set the seed, and record your package version. Hmsc 3.0 deliberately broke 2.0 syntax and it will happen again; a result you cannot reproduce in two years is not a result. The S1 script writes both to output/ automatically.'
+        ],
+        fields:[
+          { key:'setup', type:'checks', label:'Setup checklist', hint:'Tick as you go. The Setup tab is the script.',
+            options:[
+              {v:'r', label:'R \u2265 4.1 installed', note:'plus RStudio or Positron'},
+              {v:'hmsc', label:'install.packages("Hmsc")', note:'takes a few minutes'},
+              {v:'extras', label:'Companion packages', note:'coda, corrplot, ape, terra'},
+              {v:'folders', label:'Project folders created', note:'data / models / output'},
+              {v:'rproj', label:'An .Rproj or here() setup', note:'so paths are relative'},
+              {v:'git', label:'Version control', note:'strongly recommended'}
+            ]},
+          { key:'dataFile', type:'text', label:'Path to your data file', hint:'One wide CSV is the simplest layout: one row per sampling unit, one column per species, plus the covariate and design columns.' }
+        ]},
+
+      { id:'tables', group:'0 · Start here', title:'The four tables HMSC wants',
+        plain:'Y is what you saw. XData is where you saw it. studyDesign says which rows are not independent. Everything else is optional.',
+        teach:[
+          'HMSC does not read your spreadsheet. It reads three matrices you build from it, and two optional extras. Getting their shapes right is most of the battle, and every confusing error later traces back to one of them being wrong.',
+          'Y — the response matrix. One row per ' + u + ', one column per species. ' + ns + ' columns, in your case. Cells are 0/1, counts, or continuous values. Row order is sacred: rows of Y, rows of XData and rows of studyDesign must line up.',
+          'XData — the covariates. One row per ' + u + ' again, one column per predictor, in raw units. Do not centre or scale by hand; HMSC scales internally so its default priors apply whatever units you used, and back-transforms the posteriors for you. XFormula then picks which columns enter the model and how.',
+          'studyDesign — a data frame of factors saying which ' + u + 's share a ' + g + ', a ' + t + ', or anything else that makes them non-independent. Each column you name here can carry a random effect, and each random effect gets its own association matrix. This is the table that turns a stack of single-species models into a joint one.',
+          'Optional: TrData (a species \u00d7 trait table, rows in the same order as Y\u2019s columns) and phyloTree (an ape phylogeny whose tip labels match the species names exactly). Both explain variation among species rather than among ' + u + 's.'
+        ],
+        fields:[
+          { key:'__cols', type:'textrow', label:'Column names in your file', hint:'Written verbatim into the scripts and into the data contract that fails loudly if a column is missing.',
+            items:[
+              {k:'groupCol', label:'Spatial grouping'},
+              {k:'timeCol', label:'Time'}
+            ]}
+        ]},
+
+      { id:'inventory', group:'1 · Your data', title:'What you actually have',
+        plain:'Four numbers decide almost everything downstream. Enter your real ones — the whole wizard recomputes from them.',
+        teach:[
+          'How many ' + u + 's, how many species, how many ' + g + 's, and how rare the rarest species is. HMSC will happily fit a model these numbers cannot support, and it will not warn you. Every piece of advice on every later screen is computed from what you type here.',
+          'List the species exactly as the columns are named in your file — the scripts use these strings verbatim. Keep rarely-detected species in if you can: they borrow strength from the rest, which is one of the main reasons to fit a joint model at all. But each one costs runtime and adds a row of associations you have to defend.'
+        ],
+        fields:[
+          { key:'spNames', type:'list', label:'Species (the columns of Y)', hint:'Comma- or newline-separated. Paste the column names straight out of your file.',
+            foot: ns + ' species \u2192 ' + (ns * (ns - 1) / 2) + ' pairwise associations to interpret.' },
+          { key:'__inv', type:'numrow', label:'Survey dimensions', hint:'From your cleaned data. Estimates are fine for now.',
+            items:[
+              {k:'nUnits', label:U + 's (rows of Y)'},
+              {k:'nGroups', label:'Distinct ' + g + 's'},
+              {k:'nTimes', label:t + 's surveyed'}
+            ]},
+          { key:'__prev', type:'numrow', label:'Prevalence range', hint:'Percent of ' + u + 's on which the species was recorded. The rarest one is the binding constraint.',
+            items:[ {k:'rarePrev', label:'Rarest sp. (%)'}, {k:'commonPrev', label:'Commonest sp. (%)'} ]}
+        ]},
+
+      { id:'response', group:'1 · Your data', title:'What the response is, and which likelihood follows',
+        variants:['Guided','Compare'], compareKey:'response',
+        plain:'Presence\u2013absence with a probit link is the default for a reason: it is the formulation the co-occurrence machinery was built around.',
+        compare:[
+          {v:'pa', name:'probit', when:'Binary detection / non-detection per ' + u + '.', cost:'Cheapest. The latent-variable machinery is native.', risk:'A 0 means "not recorded", not "absent". You are modelling detection-conditioned occurrence.'},
+          {v:'counts', name:'lognormal poisson', when:'Number of individuals per ' + u + ', overdispersed.', cost:'~3\u00d7 slower; an extra latent layer per observation.', risk:'Effort must be on the linear predictor or counts just measure how hard you looked.'},
+          {v:'hurdle', name:'hurdle (two models)', when:'Many zeros AND informative non-zero magnitudes.', cost:'Two full models, two sets of diagnostics, two Omegas.', risk:'The abundance half is fitted on a shrinking subset — rare species run out of data fast.'},
+          {v:'normal', name:'normal', when:'Continuous biomass or cover, transformed.', cost:'Fastest.', risk:'Zeros have nowhere to go; log(0) forces an arbitrary constant.'}
+        ],
+        teach:[
+          'HMSC does not model your 0/1 directly. It assumes a continuous, unobserved propensity for each species on each ' + u + ', and records a 1 when that propensity crosses zero. That is the probit link, and it is the whole reason a joint model can exist: two yes/no flags cannot covary usefully, but two continuous propensities can. The residual covariance among those propensities is your Omega matrix.',
+          'So if co-occurrence is what you are after, presence\u2013absence with probit is the well-trodden path. Choose a count likelihood only if you genuinely intend to interpret abundance — and fit the presence\u2013absence model first regardless, as the reference your conclusions are anchored to.'
+        ],
+        fields:[
+          { key:'response', type:'radio', label:'Response variable', hint:'Determines distr in the Hmsc() call.',
+            options:[
+              {v:'pa', label:'Detection / non-detection', badge:'probit', note:'One row per ' + u + ', 0/1 per species.', cons:'distr = "probit". The default choice for a co-occurrence question.'},
+              {v:'counts', label:'Individuals counted', badge:'lognormal poisson', note:'Counts per ' + u + ', overdispersion expected.', cons:'distr = "lognormal poisson". Roughly triple the runtime.'},
+              {v:'hurdle', label:'Hurdle: presence + abundance', badge:'two models', note:'Occurrence model plus abundance-conditional-on-presence.', cons:'Fits two Hmsc objects. Rare species will not support the second one.'},
+              {v:'normal', label:'Continuous biomass / cover', badge:'normal', note:'Transformed, zeros handled separately.', cons:'distr = "normal". Only when zeros are genuinely rare.'}
+            ]},
+          { key:'yNA', type:'radio', label:'Does Y contain NA?', hint:'HMSC tolerates missing responses — but only if they are genuinely missing, not zeros you never recorded.',
+            options:[
+              {v:'no', label:'No — every ' + u + ' has a value for every species', note:'The clean case.', cons:'The data contract in S1 will check this and pass.'},
+              {v:'yes', label:'Yes — some species/' + u + ' combinations unrecorded', note:'e.g. a species not scored in early years.', cons:'Hmsc treats NA as missing at random and imputes it. Confirm that assumption holds before relying on it.'}
+            ]}
+        ]},
+
+      { id:'covs', group:'2 · Fixed effects', title:'Which covariates enter XFormula',
+        plain:'Two jobs, one formula: some terms describe the ecology, others describe how you sampled. Both must be in; you interpret them differently.',
+        teach:[
+          'Build your covariate list below. Mark each one as a number, a category, or sampling effort. Numbers enter as-is (optionally with a quadratic term); categories become factors, which HMSC expands into dummy columns; effort enters on the log scale, because doubling the effort should double the expected encounters, not add a constant.',
+          'Anything you leave out does not vanish. It gets absorbed into the residual covariance — precisely the quantity you want to interpret as co-occurrence. An omitted shared driver looks exactly like a positive species association. The Hmsc vignettes demonstrate this deliberately: drop one real covariate from a simulated community and a dense block of spurious positive associations appears in Omega. Your covariate list is not a modelling detail; it is the main threat to a co-occurrence claim.',
+          'Sampling terms are the other half. If some ' + u + 's were surveyed harder, or with a different method, and that is not in the model, the difference is absorbed into Omega and read as species turning up together. Put method and effort in, then group them separately in the variance partitioning so you can tell catchability from ecology.'
+        ],
+        fields:[
+          { key:'covs', type:'covs', label:'Covariates', hint:'Rename freely — these strings become the column names the scripts read. "x\u00b2" adds a quadratic term for a hump-shaped response; "gaps" flags a covariate with missing values, which opens an extra step.' }
+        ]},
+
+      { id:'missing', group:'2 · Fixed effects', title:'A covariate with gaps in it',
+        when: a => this.gapCovs(a).length > 0,
+        plain:'Missing data is only harmless when it is missing at random. Ask yourself why those cells are empty before you fill them.',
+        teach:[
+          'You flagged ' + (gaps.map(c => c.r).join(', ') || 'a covariate') + ' as having missing values. The question that decides everything is whether the gaps are random. If a variable is missing because of the way you sampled — one method records it and another does not, or it was only measured in later years — then the missingness is a function of something else in your model, and naive imputation will smuggle that other effect into this coefficient.',
+          'There is no free option. Each of these trades a different thing away; pick the one whose cost you can defend in the methods section, and write the sentence defending it now rather than at review time.'
+        ],
+        fields:[
+          { key:'missHandling', type:'radio', label:'How to handle it', hint:'',
+            options:[
+              {v:'drop', label:'Drop the covariate from the model', note:'Simplest, fully defensible.', cons:'Forgoes a variable you thought mattered; its signal lands in the residual associations.'},
+              {v:'strat', label:'Two models: main model without it, secondary model on the complete rows', note:'', cons:'Two models to defend and a smaller n in the secondary — but the effect is estimated on rows where it was actually measured.'},
+              {v:'impute', label:'Multiple imputation, uncertainty propagated', note:'Conditional on the other covariates.', cons:'Requires refitting across imputations. Never single-impute: the point estimate will look far more certain than it is.'},
+              {v:'complete', label:'Complete cases only', note:'Keep only rows with no gaps.', cons:'Shrinks n, and if the gaps are structured you have just deleted a whole stratum of your design.'}
+            ]}
+        ]},
+
+      { id:'collin', group:'2 · Fixed effects', title:'Collinearity between covariates',
+        plain:'Correlated predictors do not break prediction. They break the individual coefficients — which is what you wanted to read.',
+        teach:[
+          'In most field datasets several predictors move together: temperature with season, elevation with rainfall, depth with substrate. Collinear predictors do not bias prediction, but they do wreck the individual coefficients — posteriors widen, signs flip between chains, and variance partitioning splits the shared variance arbitrarily between the correlated pair.',
+          'Check before fitting: a correlation matrix on XData, and VIF from a throwaway single-species glm. Above about 5, decide deliberately rather than letting the sampler decide for you.'
+        ],
+        fields:[
+          { key:'collin', type:'radio', label:'Your strategy for correlated pairs', hint:'This writes a diagnostic block into S1.',
+            options:[
+              {v:'drop', label:'Drop the weaker member of each correlated pair', note:'Keep the one with the clearer mechanism.', cons:'Cleanest coefficients. Report what you dropped and why.'},
+              {v:'keep', label:'Keep both, interpret jointly', note:'Prediction and variance partitioning stay valid.', cons:'Do not interpret either coefficient on its own; say so explicitly in the results.'},
+              {v:'resid', label:'Residualise one on the other', note:'', cons:'Coefficients become "the effect of an unusual value given the other" — a different question, and easy to misreport.'}
+            ]}
+        ]},
+
+      { id:'traits', group:'2 · Fixed effects', title:'Traits (TrData)',
+        plain:'Traits explain why species differ in their responses. With few species there is very little for them to explain.',
+        teach:[
+          'Traits enter HMSC as a second-level regression: they explain why species have the environmental responses they have. Gamma links traits to the Beta coefficients, and the model reports how much of the variation in species responses traits account for.',
+          'The catch is sample size at the upper level: your data points there are species, not ' + u + 's. With ' + ns + ' species you have ' + ns + ' data points for Gamma, so a trait model is estimable but weakly informed. Around a dozen species, treat Gamma as exploratory; below that, include traits for shrinkage or not at all.'
+        ],
+        fields:[
+          { key:'traits', type:'radio', label:'Include traits?', hint:'',
+            options:[
+              {v:'none', label:'No traits', note:'TrData = NULL.', cons:'Species responses stay independent draws from a common distribution. Safe default.'},
+              {v:'shrink', label:'One or two traits, for shrinkage only', note:'e.g. body size, guild.', cons:'Improves rare-species estimates a little. Report Gamma as exploratory, not as a finding.'},
+              {v:'full', label:'Full trait model, interpret Gamma', note:'Several traits, TrFormula.', cons:'Needs a species-rich community. Below ~20 species Gamma is largely prior and reviewers will say so.'}
+            ]}
+        ]},
+
+      { id:'phylo', group:'2 · Fixed effects', title:'Phylogeny',
+        plain:'Rho asks whether related species respond alike. Hmsc gives it a prior that makes the answer readable.',
+        teach:[
+          'The phylogenetic term estimates rho: how strongly closely related species share environmental responses, after traits. It borrows strength across the tree, which can help sparsely detected species.',
+          'Hmsc gives rho an unusual and useful prior: half the probability mass sits exactly at rho = 0, and the other half spreads uniformly over (0, 1). The prior probability of any phylogenetic signal is therefore exactly 0.5, and you can read the posterior Pr(rho > 0) against that 0.5 benchmark as direct evidence for or against signal — rather than being forced, as a plain uniform prior would force you, to conclude that signal exists.',
+          'Rho is only weakly identified on a short or unbalanced tree. Supplying a taxonomy is cheap and defensible shrinkage; supplying a dated tree and building a claim on rho needs a real, well-sampled clade.'
+        ],
+        fields:[
+          { key:'phylo', type:'radio', label:'Phylogenetic structure', hint:'',
+            options:[
+              {v:'none', label:'None', note:'phyloTree = NULL.', cons:'Species-level effects are exchangeable. Safe default.'},
+              {v:'tax', label:'Taxonomic tree (family \u2192 genus \u2192 species)', note:'ape::as.phylo on a taxonomy table.', cons:'Cheap shrinkage across genera. Do not interpret rho as evolutionary signal.'},
+              {v:'tree', label:'Dated phylogeny', note:'From a published tree.', cons:'Only worth it with enough tips for rho to be identified. Report the posterior, do not over-read it.'}
+            ]}
+        ]},
+
+      { id:'ran', group:'3 · Random effects', title:'Random levels: where non-independence lives',
+        plain:'This is the step that decides what your co-occurrence claim actually means. Omega is defined at whichever level you put the latent factors.',
+        teach:[
+          'The residual association matrix Omega is not a property of the dataset — it is a property of a level. It is the covariance among species of the latent factors at that level. Put the latent factors at the ' + g + ' level and Omega means "these species occur in the same ' + g + 's more than the environment explains". Put them at the ' + u + ' level and it means "these species turn up in the same ' + u + ' more than the environment explains".',
+          'Those are different ecological claims. For a co-occurrence question the ' + u + '-level random effect is usually the one you want, because it is the scale at which two organisms were actually near each other; the ' + g + ' and ' + t + ' levels then soak up the spatial and temporal structure you do not want contaminating it.',
+          'A limitation to know before you promise anything about change over time: core HMSC assumes Omega is constant — one association matrix for the whole dataset. What can still change is which associations are realised, because the set of species present changes with conditions. If you need the associations themselves to vary with the environment, that requires the covariate-dependent extension (Tikhonov et al. 2017). Refitting on split periods is the cheaper way at the same question.'
+        ],
+        fields:[
+          { key:'ranLevels', type:'checks', label:'Random levels', hint:'Each becomes an entry in ranLevels and gets its own Omega.',
+            options:[
+              {v:'sample', label:U + ' (the row itself)', note:'Omega = co-occurrence in the same ' + u},
+              {v:'group', label:this.gcol(), note:'spatial structure'},
+              {v:'time', label:this.tcol(), note:'variation between ' + t + 's'}
+            ]},
+          { key:'timeMode', type:'radio', label:'How ' + t + ' enters', hint:'Only a fixed, centred term can express direction.',
+            options:[
+              {v:'random', label:'Random level only', note:t + '-to-' + t + ' deviations, no direction.', cons:'Cannot test for trend. With ' + a.nTimes + ' ' + t + 's the variance itself is weakly estimated.'},
+              {v:'fixed', label:'Fixed factor', note:'A coefficient per ' + t + '.', cons:'Estimable, but gives no trend statement and eats degrees of freedom.'},
+              {v:'trend', label:'Centred linear term AND ' + t + ' random level', note:'Fixed term = systematic change; random level = deviation around it.', cons:'What a directional-change question needs. The two are not redundant — say so in the methods.'}
+            ]}
+        ]},
+
+      { id:'spatial', group:'3 · Random effects', title:'Spatial structure on the ' + g + ' level',
+        when: a => a.ranLevels.includes('group'),
+        variants:['Guided','Compare'], compareKey:'spatial',
+        plain:'Without a distance-aware random effect, any smooth spatial gradient you did not measure ends up in your association matrix.',
+        compare:[
+          {v:'none', name:'unstructured', when:g + 's are far apart, or you only want to absorb ' + g + ' identity.', cost:'Free.', risk:'Any real distance-decay leaks into Omega and reads as species association.'},
+          {v:'spatial', name:'full spatial', when:'Fewer than ~500 spatial units. Yours: ' + a.nGroups + '.', cost:'Cubic in units — trivial at your scale.', risk:'None below a few hundred units. Above ~1000 it becomes infeasible.'},
+          {v:'gpp', name:'GPP (knots)', when:'Hundreds to thousands of units.', cost:'Linear in units, cubic in knots.', risk:'Knot spacing is a modelling choice — too coarse and you smooth away the structure. Needs updater = list(GammaEta = FALSE) on every call.'},
+          {v:'nngp', name:'NNGP', when:'Thousands of units, fine scale matters.', cost:'Linear; ~10 neighbours.', risk:'Approximation error small but unquantified. Same GammaEta caveat.'}
+        ],
+        teach:[
+          'A spatially explicit random level lets HMSC estimate a distance-decay parameter (alpha) for each latent factor: how far apart two ' + g + 's have to be before the shared latent structure fades. Without it, ' + g + ' is just an unordered grouping.',
+          'The approximations (GPP, NNGP) exist purely for computational reasons. With ' + a.nGroups + ' ' + g + 's you do not need them — full spatial is exact and fast, and one fewer approximation is one fewer thing to defend. You will need coordinate columns (lon, lat) in your file.'
+        ],
+        fields:[
+          { key:'spatial', type:'radio', label:'Spatial method for the ' + g + ' level', hint:'sMethod in HmscRandomLevel().',
+            options:[
+              {v:'none', label:'Unstructured', note:'HmscRandomLevel(units = ...)', cons:'Identity only, no distance. Unmeasured spatial gradients contaminate Omega.'},
+              {v:'spatial', label:'Full spatial', note:'HmscRandomLevel(sData = xy)', cons:'Exact Gaussian process. Recommended at ' + a.nGroups + ' units. Adds one alpha per factor to monitor.'},
+              {v:'gpp', label:'Gaussian predictive process', note:'sMethod = "GPP" with knots', cons:'Only needed above a few hundred units. Adds knot placement as a choice you must defend.'},
+              {v:'nngp', label:'Nearest-neighbour GP', note:'sMethod = "NNGP"', cons:'For thousands of units. An unnecessary approximation below that.'}
+            ]},
+          { key:'nfMax', type:'num', label:'Maximum latent factors per level', unit:'nfMax', hint:'The multiplicative gamma prior shrinks unneeded factors toward zero, so this is a ceiling, not a count. With few species keep it low.' }
+        ]},
+
+      { id:'priors', group:'4 · Fitting', title:'Priors',
+        plain:'The prior that matters is the one on the latent factors. It decides how much association structure the model is allowed to invent.',
+        teach:[
+          'The prior that matters most here is not on the coefficients — it is the multiplicative gamma shrinkage on the latent factors, controlled by a1 and a2. The Hmsc defaults are a1 = a2 = 50, deliberately strong: they pull the random-effect variances close to zero so that only a genuine signal in the data can pull them back out. Weakening them to a1 = a2 = 3 produces visibly richer association networks — and a much higher risk that what you are seeing is noise.',
+          'a2 is the one to think about, and the book is explicit about the division of labour: a2 controls how fast successive latent factors shrink away, and therefore how complex the association network is allowed to be \u2014 at a2 = 50 the species essentially split into two blocks, positively associated within and negatively between, while at a2 = 3 a far more intricate network appears. a1 does not affect the correlation structure at all; it only changes the variances of the diagonal of Omega. So if you are tempted to loosen the prior to \u201Cfind more associations\u201D, a2 is the knob you are really turning, and finding more is exactly what it is designed to do whether or not they are there. (The full defaults are nu = 3, a = (50, 50), b = (1, 1).)',
+          'Keep the defaults, state them, and refit under the looser prior as a sensitivity check. If an association only appears at a1 = a2 = 3, it is not a finding.'
+        ],
+        fields:[
+          { key:'priors', type:'radio', label:'Prior specification', hint:'',
+            options:[
+              {v:'default', label:'Hmsc defaults (a1 = a2 = 50), stated explicitly', note:'Strong shrinkage, plus a sensitivity refit.', cons:'Recommended. S1 prints the priors so they can go into your methods verbatim.'},
+              {v:'tight', label:'Looser shrinkage: a1 = a2 = 3', note:'setPriors(rL, a1 = 3, a2 = 3)', cons:'More latent factors, denser Omega, real overfitting risk. Use as the sensitivity comparison, not the main model.'},
+              {v:'custom', label:'Custom Beta / Gamma prior (informative)', note:'setPriors(m, mGamma = , UGamma = )', cons:'S1 emits a scaffold that halts with stop() until you fill it in — otherwise Hmsc quietly uses its defaults while your methods claim otherwise.'}
+            ]}
+        ]},
+
+      { id:'mcmc', group:'4 · Fitting', title:'MCMC settings and what they will cost you',
+        plain:'Four numbers, one ladder. Run tiny first to prove the pipeline, then climb thinning until the diagnostics pass.',
+        teach:[
+          'Four numbers control the run: chains, samples, thin and transient. Chains give you a convergence diagnostic — three at minimum, four is standard. Samples is how many posterior draws you keep. Thin is how many iterations pass between kept draws, and it is the lever you pull when effective sample size is low. Transient is the burn-in you discard.',
+          'Total iterations per chain are transient + samples \u00d7 thin, and runtime is roughly linear in that. The package authors\u2019 own recipe is a ladder: run at thin = 1, check the diagnostics, and if they fail go to 10, then 100, then 1,000, until convergence is satisfactory or you run out of compute. If you run out first, that is a result too — it means the estimates cannot be trusted. Set burn-in as a multiple of thin (500 \u00d7 thin is the convention) so it grows as you climb.',
+          'The book\u2019s convention, worth copying: aim for about 1,000 samples per chain, set the burn-in to 500 \u00d7 thin so that a chain runs 1,500 \u00d7 thin iterations in total and the first third is discarded, and climb the thinning ladder from there. Its own worked example \u2014 50 species, 137 routes, spatial random effect, traits and phylogeny \u2014 used two chains of 1,000 samples. The runtime figure below is a crude scaling from your dimensions, not a measurement: treat it as an order of magnitude and time your own test run before committing to a schedule.',
+          'Every script here carries a test.run switch — thin = 1, samples = 100, transient = 50. Run the whole S0\u2013S5 pipeline with it on before you ever start a real fit. You are not looking at results; you are proving that the paths, the formula and the plots work.'
+        ],
+        fields:[
+          { key:'__mcmc', type:'numrow', label:'Sampler settings', hint:'',
+            items:[
+              {k:'chains', label:'Chains'},
+              {k:'samples', label:'Samples / chain'},
+              {k:'thin', label:'Thin'},
+              {k:'transientMult', label:'Transient = N \u00d7 thin'}
+            ]}
+        ]},
+
+      { id:'converge', group:'5 · Evaluation', title:'Convergence — and what to do when it fails',
+        plain:'These check the arithmetic, not the ecology. Nothing in S4 may be read until they pass.',
+        teach:[
+          'The Gelman\u2013Rubin statistic compares variation between chains to variation within them. Near 1, the chains are exploring the same distribution; appreciably above 1, they are not, and nothing you compute from the posterior means anything yet. Effective sample size tells you how many effectively independent draws you got — correlated chains can run a long time and carry very little information.',
+          'Check Beta, Gamma, Omega and the spatial alphas separately: Omega and alpha are typically the last to converge. When they fail, the order to try things is written into S3 as comments — climb the thinning ladder first, then lower nfMax, then simplify the covariates, and only then suspect the model is wrong for the data.',
+          'Two thresholds are in circulation and it is worth knowing which you are quoting. The HMSC book and most JSDM papers use coda\u2019s Gelman\u2013Rubin statistic against a ceiling of 1.05, and that is what S3 computes. Vehtari et al. (2021) argue for the rank-normalised split R-hat against a much stricter 1.01, on the grounds that the classic version can pass while the chains still disagree about the tails. If you want that one, S3 has a commented line for posterior::rhat(); at minimum, state in your methods which statistic and which ceiling you used.'
+        ],
+        fields:[
+          { key:'__conv', type:'numrow', label:'Targets', hint:'S3 flags any parameter that misses these.',
+            items:[ {k:'rhat', label:'R-hat ceiling'}, {k:'ess', label:'Min. ESS'} ]}
+        ]},
+
+      { id:'cv', group:'5 · Evaluation', title:'Cross-validation that is not fooling you',
+        variants:['Guided','Compare'], compareKey:'cv',
+        plain:'Random folds on structured survey data flatter the model. Withhold whole ' + g + 's or whole ' + t + 's instead.',
+        compare:[
+          {v:'random', name:'Random k-fold', when:'Data are genuinely independent.', cost:'Cheapest.', risk:'Neighbouring ' + g + 's and adjacent ' + t + 's stay in training. The model interpolates and looks far better than it is.'},
+          {v:'group', name:'Leave-' + g + '-out', when:'You want spatial transfer.', cost:'k refits.', risk:'Rare species may be absent from a training fold entirely.'},
+          {v:'time', name:'Leave-' + t + '-out', when:'You want temporal transfer.', cost:'One refit per ' + t + '.', risk:'At ' + a.nTimes + ' ' + t + 's each fold removes ~' + Math.round(100 / Math.max(1, a.nTimes)) + '% of the data.'},
+          {v:'both', name:'Both, reported separately', when:'You need to state both claims.', cost:'Roughly double.', risk:'None but runtime. This is the defensible choice.'}
+        ],
+        teach:[
+          'Cross-validation on spatially and temporally structured survey data is misleading by default. Withhold a random row and the model still has its neighbours, so it interpolates and scores well without demonstrating transfer. Blocked folds remove whole ' + g + 's or whole ' + t + 's, which is the question you actually care about (Roberts et al. 2017).',
+          'Report per species, and read rare species cautiously \u2014 with a handful of detections, held-out AUC is extremely unstable. Also check whether Omega itself is stable across folds: an association that disappears when one ' + g + ' is withheld is not a finding.',
+          'And expect cross-validation to reorder your models. In the book\u2019s bird example the three candidate models scored AUC 0.88 (environment + space), 0.83 (environment only) and 0.87 (space only) on the data they were fitted to \u2014 but under cross-validation they scored 0.78, 0.78 and 0.76. The space-only model looked nearly as good as the full one in-sample and was clearly the worst out of sample, and the environment-only model matched the full model despite fitting worse. Explanatory power and predictive power are different quantities, and only one of them is evidence.'
+        ],
+        fields:[
+          { key:'cv', type:'radio', label:'Partition scheme', hint:'createPartition(m, column = ...).',
+            options:[
+              {v:'random', label:'Random k-fold', note:'', cons:'Optimistically biased on structured data. Include it only as a contrast with the blocked results.'},
+              {v:'group', label:'Leave-' + g + '-out', note:'column = "' + g + '"', cons:'Tests spatial transfer. ' + a.nGroups + ' ' + g + 's \u2192 ' + Math.min(a.nfolds || 5, a.nGroups) + ' folds is reasonable.'},
+              {v:'time', label:'Leave-' + t + '-out', note:'column = "' + t + '"', cons:'Tests temporal transfer. ' + a.nTimes + ' folds, each removing one ' + t + '.'},
+              {v:'both', label:'Both, reported side by side', note:'', cons:'Recommended. Two refit cycles — budget the compute.'}
+            ]},
+          { key:'nfolds', type:'num', label:'Folds (spatial)', unit:'folds', hint:g + 's are assigned to folds as whole units.' },
+          { key:'cvExtras', type:'checks', label:'Also run', hint:'An extra test, not a replacement for the blocked folds above.',
+            options:[
+              {v:'cond', label:'Conditional cross-validation', note:'does Omega actually improve prediction?'}
+            ]}
+        ]},
+
+      { id:'interpret', group:'5 · Evaluation', title:'What you extract, and how to read it',
+        plain:'Variance partitioning first, then Beta, then Omega. And show which associations survive control — that is the persuasive part.',
+        teach:[
+          'Variance partitioning comes first: it tells you how much of each species\u2019 explained variation comes from environment, sampling, and each random level. If the sampling terms dominate for a species, you are looking at detectability, not ecology.',
+          'Then fit metrics, and know what each one measures. For presence\u2013absence both AUC and Tjur R\u00b2 measure discrimination \u2014 how well the predicted probabilities separate occupied from empty units \u2014 not calibration or accuracy. Tjur R\u00b2 is simply the mean predicted probability where the species occurs minus the mean where it does not; chance gives 0.5 for AUC and 0 for Tjur. Both are fine, they usually agree, and the book\u2019s only firm instruction is to say which one you report.',
+          'Do not assume the random effects will swamp the environment, and do not assume they will not — fit it both ways and look. In the book\u2019s own worked example (50 bird species, 137 routes), the full model with a spatial random effect attributed 74% of explained variance to climate, 16% to habitat and only 10% to the spatial effect; dropping the random effect moved climate to 81%. The spatial term did absorb some structure shared with the covariates, but only a little \u2014 which is exactly why that model and the environment-only model performed almost identically.',
+          'Omega is the headline. Convert it with computeAssociations(), keep only pairs whose posterior support exceeds 0.95 or falls below 0.05, and plot the thresholded matrix. Every positive entry means "these two co-occur more than the modelled predictors explain" — a shared unmeasured driver, a shared resource, or an interaction. It does not identify which, and the discussion has to say so.',
+          'The authors recommend a protocol far more persuasive than one matrix: record the raw associations first, from a model with no covariates at all; then add the environmental covariates and see which associations are explained away; then add the spatial and temporal random levels and see which survive that too. An association that persists through all three is a finding. Their worked example is the capercaillie and the white-backed woodpecker: one lives in coniferous forest, the other in deciduous, so a raw analysis reports a strong negative association and an unwary reader calls it competitive exclusion \u2014 control for habitat type and no residual association remains at all.',
+          'One caveat that is easy to miss: Omega reports an association for every pair, including pairs that never co-occur anyway because their environmental responses are opposed. A residual association between two species the fixed effects already keep apart is a number, not a finding — check predicted co-occurrence before you write a paragraph about a pair.'
+        ],
+        fields:[
+          { key:'outputs', type:'checks', label:'Outputs to generate in S4', hint:'',
+            options:[
+              {v:'vp', label:'Variance partitioning', note:'per species'},
+              {v:'beta', label:'Beta plot', note:'species \u00d7 covariate support'},
+              {v:'gamma', label:'Gamma plot', note:'traits \u2192 responses'},
+              {v:'omega', label:'Association matrix', note:'the co-occurrence answer'},
+              {v:'ladder', label:'Raw \u2192 residual ladder', note:'which associations survive'},
+              {v:'gradient', label:'Response gradients', note:'constructGradient'},
+              {v:'fit', label:'Fit metrics', note:'Tjur R\u00b2 and AUC'},
+              {v:'spatial', label:'Alpha posteriors', note:'spatial scale of factors'}
+            ]}
+        ]},
+
+      { id:'predict', group:'6 · Prediction', title:'Predictions, maps, and outside comparisons',
+        plain:'Predict onto the same rows you observed if you want to compare against something external; onto a grid if you want a map.',
+        teach:[
+          'Prediction is the last step of the standard Hmsc workflow (Tikhonov et al. 2020). constructGradient() plus predict() gives species responses along one covariate; predict() with new XData and studyDesign gives a map. Either can be summarised per species, as richness, or as community-weighted traits. Hmsc can also predict one species conditional on the observed occurrence of others — the Yc argument — which is the closest thing to putting your association matrix to work.',
+          'Be clear-eyed about conditional prediction: associations only help when you actually know the other species\u2019 state at the new location. Knowing that A and B are positively associated buys you nothing where B is unobserved, so this is for partially-surveyed units, not for mapping into unsampled ground.',
+          'There is a clean way to test whether your associations are worth anything predictively, and it is underused: conditional cross-validation. Ordinary cross-validation holds out whole ' + u + 's and predicts them from the environment alone. Conditional cross-validation additionally splits the SPECIES into folds, and when predicting one fold it treats the other species as observed at the held-out ' + u + 's. If Omega carries real information, the conditional version should predict better than the unconditional one. If it does not, your association matrix is decoration. Switch it on at the cross-validation step and S3 will generate it.',
+          'If you want to test an external product — a published suitability layer, a range map, an atlas — do not compare maps to maps. Predict at your own survey coordinates so the product, your fitted model and the observed records all sit on the same rows. The continuous Boyce index is the right metric for a relative suitability surface against occurrence records (Hirzel et al. 2006); AUC and overlap statistics handle binary range polygons.'
+        ],
+        fields:[
+          { key:'preds', type:'checks', label:'Predictions to generate', hint:'',
+            options:[
+              {v:'gradient', label:'Covariate gradients', note:'constructGradient + plotGradient'},
+              {v:'sites', label:'At the survey coordinates', note:'same rows as the observations'},
+              {v:'grid', label:'Prediction grid / map', note:'needs covariate rasters'},
+              {v:'cond', label:'Conditional on other species', note:'predict(..., Yc = ...)'},
+              {v:'rich', label:'Community richness', note:'measure = "S"'}
+            ]},
+          { key:'external', type:'checks', label:'External products to test against (optional)', hint:'Each gets its own extraction and metric block in S5.',
+            options:[
+              {v:'suit', label:'A continuous suitability layer', note:'raster \u2192 Boyce index'},
+              {v:'range', label:'Range / distribution polygons', note:'binary \u2192 sensitivity, specificity, TSS'},
+              {v:'occ', label:'Presence-only occurrence records', note:'spatial overlap only'}
+            ]}
+        ]},
+
+      { id:'handoff', group:'6 · Prediction', title:'Running it for real',
+        plain:'Simulate, prove, then fit. In that order — the simulated run costs minutes and saves days.',
+        teach:[
+          'Start on simulated data even if your real data is ready. The S0 tab writes a CSV with exactly the columns S1 expects and known true parameters, so you can run the whole pipeline today, prove that every path and plot works, and check that the model recovers the structure you put in. That last part is the closest thing to a unit test a Bayesian ecologist gets.',
+          'When the real file lands, three things change at once and the order matters. Delete data/truth.rds, or S3 will keep printing a recovery check against parameters that have nothing to do with your survey. Point S1 at the real file and let the data contract fail: it names every missing or misnamed column, and fixing those once is cheaper than debugging them four scripts later. Then run the whole pipeline with test.run = TRUE before you start a real fit.',
+          'Then stop and look at the data itself, before any model. How many ' + u + 's per ' + g + ', per ' + t + '? Did any ' + g + ' get sampled in only one ' + t + '? Did the environmental ranges drift across the survey? A joint model cannot separate a covariate effect from a sampling artefact if the design confounds them, and you want to know that now rather than after a two-day run.',
+          'Only then climb the thinning ladder. Everything after that is gated: no interpretation until convergence passes, no external comparison until the model itself is validated.'
+        ],
+        fields:[
+          { key:'handoff', type:'checks', label:'Checklist', hint:'In order. Each one gates the next.',
+            options:[
+              {v:'s0', label:'Run S0, get a simulated CSV', note:'the pipeline test harness'},
+              {v:'testrun', label:'Full S0\u2013S5 at test.run = TRUE', note:'proves the code, not the science'},
+              {v:'recover', label:'Check parameter recovery', note:'does the model find what you planted?'},
+              {v:'real', label:'Point S1 at the real file', note:'let the contract fail loudly'},
+              {v:'truth', label:'Delete data/truth.rds', note:'stops the fake recovery check'},
+              {v:'prev', label:'Check real prevalences', note:'they set which species are exploratory'},
+              {v:'coverage', label:'Rows per ' + g + ' / ' + t, note:'look for a confounded design'},
+              {v:'drift', label:'Environmental drift over time', note:'affects any change claim'},
+              {v:'ladder', label:'Climb the thinning ladder', note:'1 \u2192 10 \u2192 100 \u2192 1,000'},
+              {v:'converge', label:'Convergence passes', note:'gate before interpretation'},
+              {v:'cvdone', label:'Blocked cross-validation run', note:'gate before prediction'},
+              {v:'sens', label:'Prior sensitivity refit', note:'a1 = a2 = 3 comparison'},
+              {v:'card', label:'Model card into the methods', note:'copy it from the right'},
+              {v:'archive', label:'Archive scripts + sessionInfo', note:'reproducibility'}
+            ]}
+        ]}
+    ];
+    return steps.filter(s => !s.when || s.when(a));
+  }
+
+  go = (i) => {
+    const steps = this.allSteps();
+    const t = (Component.HL[steps[i] && steps[i].id] || {}).tab;
+    this.setState(s => ({ i, copied: false, tab: t || s.tab }));
+  };
+
+  citeFor(id) {
+    return {
+      orient: 'Ovaskainen & Abrego (2020), Joint Species Distribution Modelling (CUP) \u00b7 Tikhonov et al. (2020) Methods Ecol. Evol. (the Hmsc R package)',
+      install: 'Hmsc on CRAN \u00b7 Tikhonov et al. (2020) MEE \u00b7 project structure is craft, not citation',
+      tables: 'Ovaskainen & Abrego (2020) ch. 5 \u00b7 Hmsc vignette 1 (data structures)',
+      inventory: 'Ovaskainen & Abrego (2020) ch. 5 \u00b7 sample-size guidance here is judgement, not a published threshold',
+      response: 'Ovaskainen & Abrego (2020) \u00a75.3 (latent formulation, probit) \u00b7 Tikhonov et al. (2020) MEE step 1',
+      covs: 'Ovaskainen & Abrego (2020) \u00a77.6 \u00b7 Hmsc vignette 3 (missing-covariate demonstration)',
+      missing: 'General missing-data theory (Rubin) \u2014 HMSC has no special machinery for missing covariates',
+      collin: 'General regression practice, not HMSC-specific \u00b7 note that Hmsc scales X internally (O&A \u00a78.3.1)',
+      traits: 'Ovaskainen & Abrego (2020) ch. 6',
+      phylo: 'Ovaskainen & Abrego (2020) \u00a78.3, eq. 8.6 (the rho prior with 0.5 mass at zero)',
+      ran: 'Ovaskainen & Abrego (2020) \u00a77.3\u20137.4 (latent variables, hierarchical and spatio-temporal) \u00b7 \u00a77.5 p. 157 and Tikhonov et al. (2017) for covariate-dependent Omega',
+      spatial: 'Hmsc vignette 4 \u00b7 Tikhonov et al. (2020) Ecology (GPP/NNGP) \u00b7 Ovaskainen, Roy et al. (2016)',
+      priors: 'Ovaskainen & Abrego (2020) \u00a78.4.2, pp. 199\u2013200 and fig. 8.3 \u2014 defaults nu = 3, a = (50, 50), b = (1, 1); a1 does not affect the correlation matrix',
+      mcmc: 'Ovaskainen & Abrego (2020) p. 208 (thinning ladder 1\u219210\u2192100\u21921,000; burn-in 500 \u00d7 thin, one third of the chain) \u00b7 case study \u00a711.1.1',
+      converge: 'Ovaskainen & Abrego (2020) p. 208 (PSRF + effective sample size, both via coda) \u00b7 Gelman & Rubin (1992) \u00b7 Vehtari et al. (2021) for the rank-normalised alternative',
+      cv: 'Roberts et al. (2017) \u00b7 Valavi et al. (2019) \u00b7 Ovaskainen & Abrego (2020) \u00a711.1.3 p. 305 (AUC / AUC-CV table) and \u00a77.7.2 (conditional cross-validation)',
+      interpret: 'Ovaskainen & Abrego (2020) \u00a77.6 pp. 159\u2013160 (raw \u2192 residual, capercaillie / woodpecker), p. 157 (practical relevance), \u00a79.2 p. 222 (AUC vs Tjur R\u00b2), \u00a711.1.4 p. 307 (74 / 16 / 10 variance partitioning)',
+      predict: 'Ovaskainen & Abrego (2020) \u00a77.7.1 (conditional prediction) and \u00a77.7.2 (conditional cross-validation) \u00b7 Tikhonov et al. (2020) MEE step 5 \u00b7 Hirzel et al. (2006) (Boyce)',
+      handoff: 'Process, not a citable result \u00b7 design checks follow Roberts et al. (2017)'
+    }[id] || '';
+  }
+
+  // ── warnings ────────────────────────────────────────────────────────
+  warnings() {
+    const a = this.state.a, w = [], steps = this.allSteps();
+    const id = (steps[Math.min(this.state.i, steps.length - 1)] || {}).id;
+    const ns = this.sp().length, u = this.unit(), g = this.gcol(), t = this.tcol();
+    const rareN = Math.round(a.nUnits * a.rarePrev / 100);
+    if (id === 'inventory' || id === 'ran' || id === 'spatial') {
+      if (rareN < 15) w.push({ l:'risk', t:'Your rarest species has roughly ' + rareN + ' detections across ' + a.nUnits + ' ' + u + 's. Below about 15, its latent-factor loadings \u2014 and therefore every association involving it \u2014 are essentially prior. Keep it in to borrow strength, but report its pairwise associations as exploratory.' });
+      if (ns < 10) w.push({ l:'note', t:'With ' + ns + ' species the latent-factor model is weakly identified. Hold nfMax at 3\u20135; a higher ceiling will not find more structure, it will just slow the sampler and widen the posteriors.' });
+      if (ns < 3) w.push({ l:'risk', t:'Fewer than three species is not a community. Omega has a single off-diagonal entry and there is nothing for the latent factors to pool across \u2014 a pair of single-species models is the honest analysis.' });
+      if (ns > 60) w.push({ l:'note', t:ns + ' species means ' + (ns * (ns - 1) / 2).toLocaleString() + ' pairwise associations. Plan how you will summarise Omega (clustering, guild-level blocks) before you fit \u2014 a matrix that size cannot be read pair by pair.' });
+      if (a.nUnits < 150) w.push({ l:'risk', t:'Only ' + a.nUnits + ' ' + u + 's. Blocked cross-validation will leave thin training folds \u2014 expect unstable held-out metrics for anything but the commonest species.' });
+      if (id === 'inventory') w.push({ l:'note', t:'Your data does not have to exist yet. The S0 tab writes a simulated file with exactly the columns S1 expects and known true parameters \u2014 run S0\u2192S5 at test.run = TRUE today and prove the whole pipeline.' });
+    }
+    if (id === 'response' && a.response === 'hurdle') w.push({ l:'risk', t:'The abundance half of a hurdle model is fitted only where the species was present \u2014 for your rarest species that is about ' + rareN + ' rows. It will not support a second full model.' });
+    if (id === 'response' && a.response !== 'pa' && a.goals.includes('assoc')) w.push({ l:'note', t:'You want co-occurrence, and probit presence\u2013absence is the reference formulation for it. Whatever you fit here, fit the probit model too and treat this one as the sensitivity check.' });
+    if (id === 'covs') {
+      const live = this.liveCovs();
+      if (!live.some(c => c.type === 'offset')) w.push({ l:'risk', t:'No effort term. If some ' + u + 's were sampled harder than others, that difference becomes species\u2013environment signal. Add an effort covariate unless your design is perfectly balanced.' });
+      if (!live.some(c => c.type === 'factor')) w.push({ l:'note', t:'No categorical covariate. If your ' + u + 's differ by method, observer, or habitat class, that belongs in the model \u2014 otherwise it lands in Omega and reads as co-occurrence.' });
+      if (live.length === 0) w.push({ l:'risk', t:'No covariates at all. That is a legitimate model \u2014 it gives raw co-occurrence \u2014 but it is the first rung of the ladder, not the final model.' });
+      if (live.length > 12) w.push({ l:'note', t:live.length + ' covariates with ' + ns + ' species is a lot of Beta coefficients. Every dummy level of a factor is another column of X; check collinearity carefully and expect slower convergence.' });
+      if (live.some(c => c.quad)) w.push({ l:'note', t:'Quadratic terms are on. Do not centre them by hand \u2014 Hmsc scales X internally so its default priors apply regardless of your units, and back-transforms the posterior. Do keep the linear and squared terms in the same variance-partitioning group.' });
+    }
+    if (id === 'ran') {
+      if (!a.ranLevels.includes('sample')) w.push({ l:'risk', t:'No ' + u + '-level random effect. Omega will then describe co-occurrence among ' + g + 's or ' + t + 's, not among ' + u + 's \u2014 a coarser claim. Make sure it is the claim you want.' });
+      if (a.ranLevels.includes('time') && a.nTimes < 8) w.push({ l:'note', t:'A random level over ' + a.nTimes + ' ' + t + 's gives the hierarchical variance very little to work with. Run it both ways (random vs fixed factor) as a sensitivity analysis and say which you report.' });
+      if (a.timeMode === 'fixed' && a.ranLevels.includes('time')) w.push({ l:'risk', t:'You have ' + t + ' as a fixed factor AND as a random level. Those compete for the same variation — the fixed coefficients and the random deviations are not jointly identified, and the sampler will trade them off arbitrarily. Pick one, or use the centred trend option, where the fixed term is linear and the random level absorbs the deviations around it.' });
+      if (a.goals.includes('change') && a.timeMode !== 'trend') w.push({ l:'note', t:'You asked about change over time. That needs a centred fixed ' + t + ' term alongside the ' + t + ' random level \u2014 a random level alone has no direction.' });
+      if (!a.ranLevels.length) w.push({ l:'risk', t:'No random levels at all. HMSC will still fit, but there is no Omega and therefore no co-occurrence estimate \u2014 you have built a stacked single-species SDM.' });
+    }
+    if (id === 'spatial' && a.spatial === 'none') w.push({ l:'risk', t:'An unstructured ' + g + ' level cannot absorb distance-decay. With ' + a.nGroups + ' ' + g + 's, full spatial costs almost nothing and removes a whole class of confounding from Omega.' });
+    if (id === 'spatial' && (a.spatial === 'gpp' || a.spatial === 'nngp') && a.nGroups < 300) w.push({ l:'note', t:'These approximations exist for thousands of spatial units. At ' + a.nGroups + ' you are adding an approximation, and a defence of it, for no computational gain.' });
+    if (id === 'spatial' && a.spatial !== 'none') w.push({ l:'note', t:'A structured ' + g + ' level needs coordinates: lon and lat columns in your file, one pair per ' + g + '. S1 builds the xy matrix from them and will stop if they are missing.' });
+    if (id === 'mcmc') {
+      const h = this.runtimeHours();
+      w.push({ l: h > 24 ? 'risk' : 'note', t:'Estimated wall time per chain: about ' + this.fmtHours(h) + ' (' + (a.transientMult * a.thin + a.samples * a.thin).toLocaleString() + ' iterations, ' + a.nUnits + ' \u00d7 ' + ns + '). Chains run in parallel, so this is the run length if you have ' + a.chains + ' cores.' });
+      if (h > 24) w.push({ l:'risk', t:'That is a multi-day run. Prove the pipeline at thin = 1 first, and schedule the production run on institutional compute with checkpointing.' });
+      if (a.chains < 3) w.push({ l:'risk', t:'Fewer than three chains makes the Gelman\u2013Rubin statistic nearly useless. Four is the convention.' });
+      if (a.thin < 5) w.push({ l:'note', t:'Thin = ' + a.thin + ' is the right first pass, but expect low ESS on Omega. The ladder is 1 \u2192 10 \u2192 100 \u2192 1,000; each rung costs ten times the last, so find out early how far up you will have to go.' });
+      if (a.transientMult < 100) w.push({ l:'risk', t:'Burn-in is only ' + a.transientMult + ' \u00d7 thin. The Hmsc convention is 500 \u00d7 thin. Short burn-in also cuts short the phase in which the model truncates away unneeded latent factors.' });
+    }
+    if (id === 'cv') {
+      if (a.cv === 'random') w.push({ l:'risk', t:'Random folds on spatially and temporally autocorrelated survey data produce optimistic metrics. Reviewers of JSDM papers ask about this specifically.' });
+      const mult = a.cv === 'both' ? (a.nfolds + a.nTimes) : a.cv === 'time' ? a.nTimes : a.nfolds;
+      w.push({ l: mult * this.runtimeHours() > 72 ? 'risk' : 'note', t:'Cross-validation refits the model ' + mult + ' times: roughly ' + this.fmtHours(mult * this.runtimeHours()) + ' of compute on top of the main fit. Budget it.' });
+      if ((a.cvExtras || []).includes('cond')) {
+        if (!a.ranLevels.length) w.push({ l:'risk', t:'Conditional cross-validation needs a random level — without Omega there is nothing for the other species to inform predictions through. S3 will skip the block and say so.' });
+        else if (this.sp().length < 4) w.push({ l:'risk', t:'Conditional cross-validation splits the species into three folds, which needs more than ' + this.sp().length + ' species to mean anything. S3 will skip the block.' });
+        else w.push({ l:'note', t:'Conditional cross-validation adds ' + a.nfolds + ' more refits, and each one runs extra MCMC steps to impute the held-out species — budget appreciably more than a plain fold. It is worth it once: it is the only direct evidence that your associations improve prediction rather than just existing.' });
+      }
+    }
+    if (id === 'interpret') {
+      if (a.outputs.includes('gamma') && a.traits === 'none') w.push({ l:'risk', t:'Gamma is selected but no traits are in the model \u2014 there is nothing to plot. Add traits or drop this output.' });
+      if (!a.outputs.includes('ladder')) w.push({ l:'note', t:'Without the raw \u2192 residual ladder you can report that associations exist, but not that they survive control. That comparison is the strongest evidence you can offer, and it is three extra fits.' });
+      if (a.outputs.includes('ladder')) w.push({ l:'note', t:'The ladder means two additional model fits: roughly ' + this.fmtHours(2 * this.runtimeHours()) + ' on top of the main run. Add it to the timetable.' });
+      if (a.outputs.includes('spatial') && (a.spatial === 'none' || !a.ranLevels.includes('group'))) w.push({ l:'risk', t:'Alpha posteriors are selected but there is no spatially structured random level \u2014 no alpha exists to plot.' });
+      if (a.outputs.includes('omega') && !a.ranLevels.length) w.push({ l:'risk', t:'The association matrix is selected but there are no random levels, so Omega does not exist. computeAssociations() would error.' });
+    }
+    if (id === 'predict' && a.preds.includes('grid')) w.push({ l:'note', t:'A prediction grid needs every covariate in XFormula available as a raster or table over the whole area. Factor levels must match exactly \u2014 a level present in the grid but not in training will error.' });
+    if (id === 'predict' && a.external.length) w.push({ l:'note', t:'Extract external products at your survey coordinates, not at grid cells: that keeps the product, the model and the observations on the same rows, which is the only fair comparison.' });
+    return w;
+  }
+
+  runtimeHours() {
+    const a = this.state.a;
+    const iter = a.samples * a.thin + Number(a.transientMult) * a.thin;
+    const df = { pa:1, counts:3, hurdle:2, normal:0.8 }[a.response] || 1;
+    const sf = { none:1, spatial:1.4, gpp:1.2, nngp:1.15 }[a.spatial] || 1;
+    const lf = 1 + Math.max(0, a.ranLevels.length - 1) * 0.35;
+    return (a.nUnits * Math.max(1, this.sp().length) * iter * 4e-4 * df * sf * lf) / 3600;
+  }
+  fmtHours(h) {
+    if (h < 1) return Math.max(1, Math.round(h * 60)) + ' min';
+    if (h < 48) return h.toFixed(1) + ' h';
+    return (h / 24).toFixed(1) + ' days';
+  }
+
+  // ── R code generation ───────────────────────────────────────────────
+  cmt(s) { return (this.props.codeComments === 'minimal') ? null : s; }
+  distr() { return { pa:'probit', counts:'lognormal poisson', normal:'normal', hurdle:'probit' }[this.state.a.response]; }
+  dropped(c) {
+    const a = this.state.a;
+    return c.gap && (a.missHandling === 'drop' || a.missHandling === 'strat');
+  }
+  term(c) {
+    if (c.type === 'offset') return 'log(' + c.r + ')';
+    if (c.type === 'cont' && c.quad) return 'poly(' + c.r + ', degree = 2, raw = TRUE)';
+    return c.r;
+  }
+  formula(opts) {
+    const a = this.state.a, o = opts || {}, t = [];
+    this.liveCovs().forEach(c => {
+      if (!o.withGaps && this.dropped(c)) return;
+      if (o.onlyComplete && c.gap && !o.withGaps) return;
+      t.push(this.term(c));
+    });
+    if (a.timeMode === 'trend') t.push(this.tcol() + '_c');
+    if (a.timeMode === 'fixed') t.push('as.factor(' + this.tcol() + ')');
+    return '~ ' + (t.join(' + ') || '1');
+  }
+  requiredCols() {
+    const a = this.state.a, c = [this.gcol(), this.tcol()];
+    const needsXY = (a.spatial !== 'none' && a.ranLevels.includes('group'))
+      || a.external.length > 0 || (a.preds || []).includes('grid');
+    if (needsXY) c.push('lon', 'lat');
+    this.liveCovs().forEach(x => { if (!(x.gap && a.missHandling === 'drop')) c.push(x.r); });
+    return [...new Set(c)];
+  }
+  figBlock() {
+    return ['', 'fig <- function(file, expr, w = 9, h = 7) {',
+      '  dir.create("output", showWarnings = FALSE)',
+      '  pdf(file.path("output", file), width = w, height = h)',
+      '  on.exit(dev.off())',
+      '  invisible(expr)   ' + (this.cmt('# plot functions return values; do not echo them') || ''),
+      '}',
+      this.cmt('# Every figure goes to output/ at a size we control. Plotting to the'),
+      this.cmt('# interactive device fails with "figure margins too large" as soon as a'),
+      this.cmt('# panel grid gets big, and under Rscript it silently lands in'),
+      this.cmt('# Rplots.pdf. To look at one on screen instead, run the plot call by'),
+      this.cmt('# itself after enlarging the plot pane.'), ''].filter(x => x !== null).join('\n');
+  }
+  loadBlock() {
+    const a = this.state.a;
+    return ['test.run <- TRUE   ' + (this.cmt('# MUST match the value you used in S2') || ''),
+      'if (test.run) { thin <- 1;  samples <- 100 } else { thin <- ' + a.thin + '; samples <- ' + a.samples + ' }',
+      'nChains <- ' + a.chains,
+      'm <- readRDS(sprintf("models/m_thin%d_samples%d_chains%d.rds",',
+      '                     thin, samples, nChains))'].join('\n');
+  }
+
+  codeSetup() {
+    const a = this.state.a, L = [], push = (...x) => x.forEach(v => { if (v !== null) L.push(v); });
+    push('# ══ SETUP · once per machine ═════════════════════════════════════',
+      this.cmt('# Run these lines in the R console. Installing Hmsc pulls in a lot of'),
+      this.cmt('# dependencies and can take several minutes the first time.'), '',
+      'install.packages("Hmsc")', '',
+      this.cmt('# Companion packages the later scripts use:'),
+      'install.packages(c(',
+      ...(() => {
+        const pk = [['coda', 'convergence diagnostics (S3)'], ['corrplot', 'the association figure (S4)']];
+        if (a.phylo !== 'none') pk.push(['ape', 'phylogenies (S1)']);
+        if (a.preds.includes('grid') || a.external.length) pk.push(['terra', 'rasters and coordinates (S5)']);
+        if (a.external.includes('suit')) pk.push(['ecospat', 'continuous Boyce index (S5)']);
+        const w = Math.max(...pk.map(p => p[0].length));
+        return pk.map(([n, why], i) => '  "' + n + '"' + (i < pk.length - 1 ? ',' : ' ')
+          + ' '.repeat(w - n.length + 2) + (this.cmt('# ' + why) || ''));
+      })(),
+      '))', '',
+      'library(Hmsc); packageVersion("Hmsc")',
+      this.cmt('# Write that version number into your methods section now. Hmsc 3.0'),
+      this.cmt('# deliberately broke 2.0 syntax and it will happen again.'), '',
+      '# ── Project layout ──────────────────────────────────────────────',
+      this.cmt('# Create these once, at the top level of an RStudio project, so every'),
+      this.cmt('# path in every script is relative and the whole folder is portable.'), '',
+      'dir.create("data",   showWarnings = FALSE)   ' + (this.cmt('# inputs, never edited by scripts') || ''),
+      'dir.create("models", showWarnings = FALSE)   ' + (this.cmt('# fitted objects (large, slow)') || ''),
+      'dir.create("output", showWarnings = FALSE)   ' + (this.cmt('# tables, figures, sessionInfo') || ''), '',
+      '#  project/',
+      '#  ├── data/',
+      '#  │     ' + a.dataFile.replace(/^data\//, '') + (this.cmt('        <- one row per ' + this.unit()) || ''),
+      a.traits !== 'none' ? '#  │     traits.csv' : null,
+      a.phylo === 'tax' ? '#  │     taxonomy.csv' : null,
+      a.phylo === 'tree' ? '#  │     tree.nwk' : null,
+      '#  ├── models/',
+      '#  ├── output/',
+      '#  ├── S0_simulate.R    ' + (this.cmt('fake data with the right columns') || ''),
+      '#  ├── S1_define.R      ' + (this.cmt('builds the model object — seconds') || ''),
+      '#  ├── S2_fit.R         ' + (this.cmt('the long run — hours to days') || ''),
+      '#  ├── S3_diagnose.R    ' + (this.cmt('convergence + cross-validation') || ''),
+      '#  ├── S4_interpret.R   ' + (this.cmt('variance partitioning, Beta, Omega') || ''),
+      '#  └── S5_predict.R     ' + (this.cmt('gradients, maps, comparisons') || ''), '',
+      this.cmt('# Why split it up: a fitted Hmsc object is expensive. Keeping the'),
+      this.cmt('# definition, the fit and the interpretation in separate files means'),
+      this.cmt('# you can re-read what the model IS without re-running what it COST.'), '',
+      '# ── The three tables Hmsc reads ─────────────────────────────────',
+      '#  Y            ' + a.nUnits + ' rows \u00d7 ' + this.sp().length + ' species     ' + (this.cmt('what you observed') || ''),
+      '#  XData        ' + a.nUnits + ' rows \u00d7 ' + this.liveCovs().length + ' covariates  ' + (this.cmt('conditions at each row') || ''),
+      '#  studyDesign  ' + a.nUnits + ' rows \u00d7 factors      ' + (this.cmt('which rows are not independent') || ''),
+      this.cmt('# Row order must match across all three. S1 builds all of them from'),
+      this.cmt('# your single wide CSV, so the alignment is guaranteed by construction.'));
+    return L.join('\n');
+  }
+
+  codeS0() {
+    const a = this.state.a, sp = this.sp(), L = [], push = (...x) => x.forEach(v => { if (v !== null) L.push(v); });
+    const live = this.liveCovs(), g = this.gcol(), t = this.tcol();
+    const firstCont = live.find(c => c.type === 'cont' && !c.gap) || live.find(c => c.type === 'cont');
+    const offs = live.find(c => c.type === 'offset' && !c.gap);
+    push('# ══ S0 · SIMULATE TEST DATA ══════════════════════════════════════',
+      this.cmt('# Writes ' + a.dataFile + ' with EXACTLY the columns S1 expects, so you'),
+      this.cmt('# can run the whole S1\u2013S5 pipeline before your real data is ready.'),
+      this.cmt('# Two things this buys you:'),
+      this.cmt('#  1. every file path, formula and plot is proven before a long run;'),
+      this.cmt('#  2. because you know the true parameters, you can check whether the'),
+      this.cmt('#     model recovers them (the parameter-recovery test in S3).'),
+      this.cmt('# Delete this script once the real file exists.'),
+      '', 'set.seed(20260727)', 'dir.create("data", showWarnings = FALSE)', '',
+      'n      <- ' + a.nUnits + '   ' + (this.cmt('# ' + this.unit() + 's') || ''),
+      'ngroup <- ' + a.nGroups + '   ' + (this.cmt('# ' + g + 's') || ''),
+      'ntime  <- ' + a.nTimes,
+      'sp     <- c(' + sp.map(s => '"' + s + '"').join(', ') + ')', 'ns     <- length(sp)', '',
+      '# Spatial units with coordinates -------------------------------------',
+      'groups <- data.frame(' + g + ' = sprintf("G%03d", 1:ngroup),',
+      '                     lon = runif(ngroup, 0, 1),',
+      '                     lat = runif(ngroup, 0, 1))', '',
+      '# One row per ' + this.unit() + ' -------------------------------------------',
+      'da <- data.frame(' + g + ' = sample(groups$' + g + ', n, replace = TRUE))',
+      'da <- merge(da, groups, by = "' + g + '")',
+      'stopifnot(nrow(da) == n)   ' + (this.cmt('# the merge must not change the row count') || ''),
+      'da$' + t + ' <- sample(seq_len(ntime), nrow(da), replace = TRUE)', '');
+    push('# Covariates -----------------------------------------------------------');
+    live.forEach(c => {
+      if (c.type === 'factor') push('da$' + c.r + ' <- sample(c("a", "b", "c"), nrow(da), replace = TRUE)   ' + (this.cmt('# rename the levels') || ''));
+      else if (c.type === 'offset') push('da$' + c.r + ' <- sample(c(1, 2, 4), nrow(da), replace = TRUE)   ' + (this.cmt('# survey effort') || ''));
+      else push('da$' + c.r + ' <- rnorm(nrow(da))');
+      if (c.gap) push('da$' + c.r + '[sample(nrow(da), round(0.4 * nrow(da)))] <- NA   ' + (this.cmt('# deliberate gaps') || ''));
+    });
+    push('', '# Truth: two unmeasured drivers + one environmental response -----------',
+      this.cmt('# Species are split into three groups: some track driver 1, some track'),
+      this.cmt('# driver 2, and some track neither. That gives a BLOCK-structured true'),
+      this.cmt('# Omega with real zeros in it — within-group pairs associated,'),
+      this.cmt('# between-group pairs not. A single shared driver would make every'),
+      this.cmt('# pair ±1 and the recovery test meaningless, because a model that'),
+      this.cmt('# found structure everywhere would score perfectly.'),
+      'f      <- matrix(rnorm(nrow(da) * 2), nrow(da), 2)   ' + (this.cmt('# the drivers') || ''),
+      'block  <- rep(c(1, 2, 0), length.out = ns)           ' + (this.cmt('# 0 = tracks neither') || ''),
+      'lambda <- matrix(0, 2, ns)                           ' + (this.cmt('# TRUE loadings') || ''),
+      'lambda[1, block == 1] <-  1.1',
+      'lambda[2, block == 2] <- -1.1',
+      'beta1  <- seq(-0.8, 0.8, length.out = ns)      ' + (this.cmt('# TRUE environmental slopes') || ''),
+      'prev   <- seq(' + (a.rarePrev / 100) + ', ' + (a.commonPrev / 100) + ', length.out = ns)   ' + (this.cmt('# target prevalences') || ''), '',
+      'env <- as.numeric(scale(' + (firstCont ? 'da$' + firstCont.r : 'rnorm(nrow(da))') + '))'
+        + (firstCont && firstCont.gap ? '\nenv[is.na(env)] <- 0   ' + (this.cmt('# gaps in the driver would propagate NA into Y') || '') : ''),
+      'Lf <- outer(env, beta1)' + (offs ? ' +' : ''),
+      offs ? '      0.4 * as.numeric(scale(log(da$' + offs.r + ')))   ' + (this.cmt('# effort raises encounters') || '') : null,
+      'lin <- Lf + f %*% lambda',
+      'lin <- sweep(lin, 2, colMeans(lin), "-")     ' + (this.cmt('# centre each species') || ''),
+      'sdt <- sqrt(apply(lin, 2, var) + 1)          ' + (this.cmt('# + unit probit noise') || ''),
+      'lin <- sweep(lin, 2, qnorm(prev) * sdt, "+") ' + (this.cmt('# hit the target prevalence') || ''),
+      this.cmt('#   Thresholding at zero gives P(Y=1) = pnorm(offset / sdt), so an'),
+      this.cmt('#   offset of qnorm(prev) * sdt lands exactly on prev.'),
+      this.cmt('#   Do NOT rescale the columns here. The residual correlation implied'),
+      this.cmt('#   by lambda is precisely what S3 checks the fitted Omega against,'),
+      this.cmt('#   and dividing each species by its own sd would silently change it.'),
+      'Y  <- 1 * (lin + matrix(rnorm(nrow(da) * ns), nrow(da), ns) > 0)',
+      'colnames(Y) <- sp', 'da <- cbind(da, Y)', '',
+      'write.csv(da, "' + a.dataFile + '", row.names = FALSE)',
+      'saveRDS(list(lambda = lambda, beta1 = beta1, f = f, block = block),',
+      '        "data/truth.rds")', '',
+      this.cmt('# IMPORTANT: delete data/truth.rds the moment you switch to the real'),
+      this.cmt('# file. If it survives, S3 keeps printing a recovery check computed'),
+      this.cmt('# against simulated parameters that have nothing to do with your data.'), '',
+      'round(colMeans(Y), 3)   ' + (this.cmt('# should be close to prev') || ''),
+      'cat("wrote", nrow(da), "rows x", ns, "species\\n")');
+    return L.join('\n');
+  }
+
+  codeS1() {
+    const a = this.state.a, L = [], sp = this.sp(), g = this.gcol(), t = this.tcol();
+    const push = (...x) => x.forEach(v => { if (v !== null) L.push(v); });
+    const live = this.liveCovs(), gaps = this.gapCovs();
+    push('# ══ S1 · DEFINE ══════════════════════════════════════════════════',
+      this.cmt('# Builds the unfitted Hmsc object. Runs in seconds. Nothing is sampled'),
+      this.cmt('# here \u2014 keep definition and fitting in separate scripts so you can'),
+      this.cmt('# re-read the model spec without touching a long run.'),
+      '', 'library(Hmsc)', a.phylo !== 'none' ? 'library(ape)' : null, 'set.seed(20260726)', '',
+      'dir.create("models", showWarnings = FALSE)', '',
+      '# 1 · Data ---------------------------------------------------------',
+      'da <- read.csv("' + a.dataFile + '", stringsAsFactors = FALSE)',
+      this.cmt('# one row per ' + this.unit() + ' (n \u2248 ' + a.nUnits + ')'), '',
+      'sp <- c(' + sp.map(s => '"' + s + '"').join(',\n        ') + ')', '',
+      '# Data contract \u2014 fail loudly and early --------------------------------',
+      this.cmt('# Without this, a renamed column surfaces three scripts later as an'),
+      this.cmt('# incomprehensible error inside sampleMcmc.'),
+      'required <- c(' + this.requiredCols().map(c => '"' + c + '"').join(', ') + ')',
+      'missing  <- setdiff(c(required, sp), names(da))',
+      'if (length(missing)) stop("' + a.dataFile + ' is missing: ",',
+      '                          paste(missing, collapse = ", "))',
+      'stopifnot(nrow(da) > 0, !anyDuplicated(names(da)))', '',
+      '# Provenance \u2014 record what produced these results ----------------------',
+      'dir.create("output", showWarnings = FALSE)',
+      'writeLines(c(paste("Hmsc", as.character(packageVersion("Hmsc"))),',
+      '             paste("R   ", R.version.string),',
+      '             paste("date", format(Sys.time()))),',
+      '           "output/versions.txt")',
+      'capture.output(sessionInfo(), file = "output/sessionInfo.txt")', '');
+    if (gaps.length && a.missHandling === 'complete') push('# Missing values in ' + gaps.map(c => c.r).join(', ') + ': complete cases only --',
+      'n0 <- nrow(da)', 'da <- da[complete.cases(da[, c(' + gaps.map(c => '"' + c.r + '"').join(', ') + ')]), ]',
+      'message(sprintf("complete-case filter: %d of %d rows retained (%.0f%%)",',
+      '                nrow(da), n0, 100 * nrow(da) / n0))', '');
+    if (gaps.length && a.missHandling === 'impute') push('# Missing values in ' + gaps.map(c => c.r).join(', ') + ': imputation \u2014 NOT IMPLEMENTED --',
+      this.cmt('# A SINGLE imputation would report the imputed values with false'),
+      this.cmt('# confidence, so this halts deliberately until you write the block.'),
+      'stop("Multiple imputation selected but not implemented \u2014 edit this block in S1.")', '',
+      '# library(mice)',
+      '# imp <- mice(da[, c(' + gaps.map(c => '"' + c.r + '"').join(', ') + ', <predictors>)], m = 5, method = "pmm")',
+      '# Then run S1\u2013S2 once per completed dataset and pool the posteriors.', '');
+    if (gaps.length && a.missHandling === 'strat') push('# Missing values in ' + gaps.map(c => c.r).join(', ') + ': stratified ----------',
+      this.cmt('# The main model below OMITS them. A second model on the complete-case'),
+      this.cmt('# subset is built at the end of this script; report their effect from'),
+      this.cmt('# that model only.'), '');
+    push('# Freeze the analysis-ready data ---------------------------------------',
+      this.cmt('# Every later script reads THIS, never the raw file. Any row filtering'),
+      this.cmt('# above therefore carries through, so predictions stay aligned'),
+      this.cmt('# row-for-row with m$Y.'),
+      'saveRDS(da, "models/analysis_data.rds")', '',
+      '# 2 · Response Y (rows \u00d7 ' + sp.length + ' species) -------------------------',
+      'Y <- as.matrix(da[, sp])', 'storage.mode(Y) <- "numeric"');
+    if (a.response === 'pa') push('stopifnot(all(Y %in% c(0, 1' + (a.yNA === 'yes' ? ', NA' : '') + ')))');
+    if (a.yNA === 'yes') push(this.cmt('# NA in Y is treated as missing at random and imputed by Hmsc.'),
+      this.cmt('# Confirm the missingness really is unrelated to occurrence.'));
+    push('colSums(Y, na.rm = TRUE) / nrow(Y)   ' + (this.cmt('# check prevalences before fitting') || ''), '');
+    push('# 3 · Fixed effects ------------------------------------------------');
+    const xdata = (src, sub) => {
+      const out = [];
+      live.forEach(c => {
+        if (!sub && this.dropped(c)) return;
+        if (sub && false) return;
+        const pad = c.r.length < 12 ? c.r.padEnd(12) : c.r;
+        if (c.type === 'factor') out.push('  ' + pad + ' = as.factor(' + src + '$' + c.r + ')');
+        else out.push('  ' + pad + ' = ' + src + '$' + c.r);
+      });
+      if (a.timeMode === 'trend') out.push('  ' + (t + '_c').padEnd(12) + ' = ' + src + '$' + t + ' - mean(' + src + '$' + t + ')');
+      if (a.timeMode === 'fixed') out.push('  ' + t.padEnd(12) + ' = ' + src + '$' + t);
+      return out;
+    };
+    const xl = xdata('da', false);
+    if (!xl.length) xl.push('  intercept_only = rep(1, nrow(da))   ' + (this.cmt('# no covariates selected') || ''));
+    push('XData <- data.frame(', xl.join(',\n'), ')',
+      this.cmt('# Do NOT centre or scale by hand: Hmsc scales X (and T) to zero mean'),
+      this.cmt('# and unit variance internally so its default priors apply whatever'),
+      this.cmt('# units you used, and back-transforms the posteriors. Feed raw units.'),
+      '', 'XFormula <- ' + this.formula(), '');
+    if (a.collin !== 'keep') push(this.cmt('# collinearity check \u2014 inspect before you trust any single coefficient'),
+      'print(round(cor(XData[sapply(XData, is.numeric)], use = "pairwise"), 2))',
+      a.collin === 'resid' ? this.cmt('# Residualising: pick the pair FROM the matrix printed above, then\n# uncomment and edit. There is no sensible default pair to guess.\n#   XData$<b> <- resid(lm(<b> ~ <a>, data = XData))') : null, '');
+    push('# 4 · Study design and random levels -------------------------------');
+    const sd = [];
+    if (a.ranLevels.includes('sample')) sd.push('  ' + 'unit'.padEnd(6) + ' = as.factor(1:nrow(da))');
+    if (a.ranLevels.includes('group')) sd.push('  ' + g.padEnd(6) + ' = as.factor(da$' + g + ')');
+    if (a.ranLevels.includes('time')) sd.push('  ' + t.padEnd(6) + ' = as.factor(da$' + t + ')');
+    if (!sd.length) push(this.cmt('# NO RANDOM LEVELS SELECTED. Without one there is no Omega and no'),
+      this.cmt('# co-occurrence estimate at all \u2014 this is a stacked SDM, not a JSDM.'), '');
+    else push('studyDesign <- data.frame(', sd.join(',\n'), ')', '');
+    const rl = [], pri = a.priors === 'tight' ? ', a1 = 3, a2 = 3' : '';
+    if (a.ranLevels.includes('sample')) {
+      push('rL.unit <- HmscRandomLevel(units = levels(studyDesign$unit))',
+        'rL.unit <- setPriors(rL.unit, nfMin = 1, nfMax = ' + a.nfMax + pri + ')',
+        this.cmt('#   Omega at this level = co-occurrence within the same ' + this.unit()), '');
+      rl.push('unit = rL.unit');
+    }
+    if (a.ranLevels.includes('group')) {
+      if (a.spatial === 'none') push('rL.' + g + ' <- HmscRandomLevel(units = levels(studyDesign$' + g + '))');
+      else {
+        push(this.cmt('# One coordinate pair per ' + g + '. aggregate() rather than unique():'),
+          this.cmt('# real files often carry per-row GPS, so two rows of the same ' + g),
+          this.cmt('# differ in the 6th decimal and unique() would return duplicates —'),
+          this.cmt('# which makes rownames() error and the level silently wrong.'),
+          'xy <- aggregate(cbind(lon, lat) ~ ' + g + ', data = da, FUN = mean)',
+          'rownames(xy) <- xy$' + g,
+          'xy <- as.matrix(xy[, c("lon", "lat")])',
+          'stopifnot(setequal(rownames(xy), levels(studyDesign$' + g + ')))');
+        if (a.spatial === 'spatial') push('rL.' + g + ' <- HmscRandomLevel(sData = xy)');
+        if (a.spatial === 'gpp') push('Knots <- constructKnots(xy, nKnots = 10, minKnotDist = 0.05)',
+          this.cmt('#   plot(xy); points(Knots, col = "red") before you trust it') || null,
+          'rL.' + g + ' <- HmscRandomLevel(sData = xy, sMethod = "GPP", sKnot = Knots)');
+        if (a.spatial === 'nngp') push('rL.' + g + ' <- HmscRandomLevel(sData = xy, sMethod = "NNGP", nNeighbours = 10)');
+      }
+      push('rL.' + g + ' <- setPriors(rL.' + g + ', nfMin = 1, nfMax = ' + a.nfMax + pri + ')', '');
+      rl.push(g + ' = rL.' + g);
+    }
+    if (a.ranLevels.includes('time')) {
+      push('rL.' + t + ' <- HmscRandomLevel(units = levels(studyDesign$' + t + '))',
+        'rL.' + t + ' <- setPriors(rL.' + t + ', nfMin = 1, nfMax = 2' + pri + ')',
+        this.cmt('#   only ' + a.nTimes + ' levels \u2014 keep the factor ceiling low'), '');
+      rl.push(t + ' = rL.' + t);
+    }
+    if (a.traits !== 'none') push('# 5 · Traits -------------------------------------------------------',
+      'TrData <- read.csv("data/traits.csv", row.names = 1)[sp, , drop = FALSE]',
+      this.cmt('#   rows in the SAME order as the columns of Y \u2014 the [sp, ] does that'),
+      'TrFormula <- ~ ' + (a.traits === 'shrink' ? 'trait_1' : 'trait_1 + trait_2 + trait_3'), '');
+    if (a.phylo !== 'none') push('# ' + (a.traits !== 'none' ? '6' : '5') + ' · Phylogeny ------------------------------------------------',
+      a.phylo === 'tax'
+        ? 'tax  <- read.csv("data/taxonomy.csv")\ntree <- ape::as.phylo(~family/genus/species, data = tax, collapse = FALSE)\ntree$edge.length <- rep(1, nrow(tree$edge))'
+        : 'tree <- ape::read.tree("data/tree.nwk")',
+      'tree <- ape::drop.tip(tree, setdiff(tree$tip.label, sp))',
+      'stopifnot(setequal(tree$tip.label, sp))   ' + (this.cmt('# names must match exactly') || ''), '');
+    push('# ' + (a.traits !== 'none' || a.phylo !== 'none' ? '7' : '5') + ' · Assemble -------------------------------------------------',
+      'm <- Hmsc(Y = Y,', '          XData = XData, XFormula = XFormula,',
+      a.traits !== 'none' ? '          TrData = TrData, TrFormula = TrFormula,' : null,
+      a.phylo !== 'none' ? '          phyloTree = tree,' : null,
+      rl.length ? '          studyDesign = studyDesign,' : null,
+      rl.length ? '          ranLevels = list(' + rl.join(', ') + '),' : null,
+      '          distr = "' + this.distr() + '")', '');
+    if (a.priors === 'custom') push('# Informative prior \u2014 NOT YET SPECIFIED --------------------------------',
+      this.cmt('# Hmsc will silently use its defaults until you fill this in, so the'),
+      this.cmt('# stop() below is deliberate. Delete it once the block is real.'),
+      'stop("Custom priors selected but not specified \u2014 edit this block in S1.")', '',
+      '# m <- setPriors(m, mGamma = <vector>, UGamma = <matrix>)',
+      '# m <- setPriors(m, V0 = <matrix>, f0 = <numeric>)', '');
+    if (a.priors === 'tight') push(this.cmt('# NOTE: a1 = a2 = 3 was set on each HmscRandomLevel ABOVE, before the'),
+      this.cmt('# model was assembled \u2014 the way the book and vignettes do it. This is'),
+      this.cmt('# LOOSER shrinkage than the a1 = a2 = 50 default: more latent factors,'),
+      this.cmt('# denser Omega, real overfitting risk. Use it as a sensitivity check.'), '');
+    push(this.cmt('# record the priors actually used, for the methods section'),
+      rl.length ? 'str(list(' + rl.join(', ') + '), max.level = 2)' : null,
+      '', 'saveRDS(m, "models/m_unfitted.rds")');
+    if (a.response === 'hurdle') push('', '# Hurdle: second model on presence-only rows -------------------------',
+      'pres <- Y > 0', 'Yab <- as.matrix(da[, sp]); Yab[!pres] <- NA; Yab <- log(Yab)',
+      'm.ab <- Hmsc(Y = Yab, XData = XData, XFormula = XFormula,',
+      rl.length ? '             studyDesign = studyDesign, ranLevels = list(' + rl.join(', ') + '),' : null,
+      '             distr = "normal")', 'saveRDS(m.ab, "models/m_unfitted_abundance.rds")');
+    if (gaps.length && a.missHandling === 'strat') {
+      const t2 = [];
+      live.forEach(c => t2.push(this.term(c)));
+      if (a.timeMode === 'trend') t2.push(t + '_c');
+      const sd2 = [], rl2 = [];
+      if (a.ranLevels.includes('sample')) sd2.push('  unit   = as.factor(1:nrow(da2))');
+      if (a.ranLevels.includes('group')) sd2.push('  ' + g.padEnd(6) + ' = as.factor(da2$' + g + ')');
+      if (a.ranLevels.includes('time')) sd2.push('  ' + t.padEnd(6) + ' = as.factor(da2$' + t + ')');
+      push('', '# Secondary model: complete rows, WITH ' + gaps.map(c => c.r).join(' + ') + ' ------',
+        this.cmt('# Random levels are rebuilt on the subset\u2019s own levels, which is why'),
+        this.cmt('# this cannot just reuse the objects above.'),
+        'keep <- complete.cases(da[, c(' + gaps.map(c => '"' + c.r + '"').join(', ') + ')])',
+        'message(sprintf("stratified subset: %d of %d rows", sum(keep), nrow(da)))',
+        'da2 <- droplevels(da[keep, ])',
+        'Y2  <- as.matrix(da2[, sp]); storage.mode(Y2) <- "numeric"', '',
+        'XData2 <- data.frame(', xdata('da2', true).join(',\n'), ')',
+        'XFormula2 <- ~ ' + (t2.join(' + ') || '1'), '');
+      if (sd2.length) {
+        push('studyDesign2 <- data.frame(', sd2.join(',\n'), ')', '');
+        if (a.ranLevels.includes('sample')) { push('rL2.unit <- setPriors(HmscRandomLevel(units = levels(studyDesign2$unit)), nfMin = 1, nfMax = ' + a.nfMax + pri + ')'); rl2.push('unit = rL2.unit'); }
+        if (a.ranLevels.includes('group')) {
+          if (a.spatial === 'none') push('rL2.' + g + ' <- HmscRandomLevel(units = levels(studyDesign2$' + g + '))');
+          else push('xy2 <- aggregate(cbind(lon, lat) ~ ' + g + ', data = da2, FUN = mean)',
+            'rownames(xy2) <- xy2$' + g,
+            'xy2 <- as.matrix(xy2[, c("lon", "lat")])', 'rL2.' + g + ' <- HmscRandomLevel(sData = xy2)');
+          push('rL2.' + g + ' <- setPriors(rL2.' + g + ', nfMin = 1, nfMax = ' + a.nfMax + pri + ')');
+          rl2.push(g + ' = rL2.' + g);
+        }
+        if (a.ranLevels.includes('time')) { push('rL2.' + t + ' <- setPriors(HmscRandomLevel(units = levels(studyDesign2$' + t + ')), nfMin = 1, nfMax = 2' + pri + ')'); rl2.push(t + ' = rL2.' + t); }
+        push('');
+      }
+      push('m.sub <- Hmsc(Y = Y2, XData = XData2, XFormula = XFormula2,',
+        rl2.length ? '              studyDesign = studyDesign2, ranLevels = list(' + rl2.join(', ') + '),' : null,
+        '              distr = "' + this.distr() + '")',
+        'saveRDS(m.sub, "models/m_unfitted_subset.rds")',
+        this.cmt('# Fit this in S2 exactly like the main model, then report the'),
+        this.cmt('# gap-affected coefficient from here and everything else from the main model.'));
+    }
+    return L.join('\n');
+  }
+
+  codeS2() {
+    const a = this.state.a, tr = a.transientMult * a.thin;
+    const extra = [];
+    const second = (obj, file, label) => {
+      extra.push('', '# ' + label + ' -----------------------------------------',
+        this.cmt('# S1 wrote a second unfitted model. It needs its own full run at the'),
+        this.cmt('# same settings, and its own diagnostics before you read anything'),
+        this.cmt('# out of it. Budget roughly double the wall time above.'),
+        obj + ' <- readRDS("models/' + file + '.rds")',
+        obj + ' <- sampleMcmc(' + obj + ', thin = thin, samples = samples,',
+        '                ' + ' '.repeat(obj.length) + 'transient = transient, nChains = nChains,',
+        '                ' + ' '.repeat(obj.length) + 'nParallel = nChains, verbose = verbose)',
+        'saveRDS(' + obj + ', sprintf("models/' + file.replace('m_unfitted', 'm_fitted') + '_thin%d_samples%d_chains%d.rds",',
+        '        ' + ' '.repeat(obj.length) + '        thin, samples, nChains))');
+    };
+    if (a.response === 'hurdle') second('m.ab', 'm_unfitted_abundance', 'Hurdle: the abundance-conditional-on-presence model');
+    if (this.gapCovs().length && a.missHandling === 'strat') second('m.sub', 'm_unfitted_subset', 'Stratified: the complete-rows model');
+    return ['# ══ S2 · FIT ═════════════════════════════════════════════════════',
+      this.cmt('# The long run. Start at thin = 1 to prove the pipeline, then raise'),
+      this.cmt('# thin by factors of ten until S3 passes. Estimated wall time at the'),
+      this.cmt('# settings below: ~' + this.fmtHours(this.runtimeHours()) + ' per chain, chains in parallel.'),
+      '', 'library(Hmsc)', 'm <- readRDS("models/m_unfitted.rds")', '',
+      'nChains <- ' + a.chains, '',
+      'test.run <- TRUE   ' + (this.cmt('# TRUE = minutes, unusable results; FALSE = the real run') || ''),
+      'if (test.run) {',
+      '  thin <- 1; samples <- 100; transient <- 50; verbose <- 0',
+      '} else {',
+      '  thin <- ' + a.thin + '; samples <- ' + a.samples + '; transient <- ' + a.transientMult + ' * thin; verbose <- ' + (a.samples * a.thin >= 1000 ? 500 : 100),
+      '}',
+      this.cmt('# Burn-in is set as ' + a.transientMult + ' \u00d7 thin (= ' + tr.toLocaleString() + ' here), the book\u2019s convention:'),
+      this.cmt('# it grows with thin, so raising thin never silently shortens burn-in.'),
+      this.cmt('# Run the whole S1\u2013S5 pipeline at test.run = TRUE first: it proves the'),
+      this.cmt('# code, the paths and the plots. Only then flip it and walk away.'), '',
+      'm <- sampleMcmc(m,', '                thin      = thin,', '                samples   = samples,',
+      '                transient = transient,', '                nChains   = nChains,',
+      '                nParallel = nChains,',
+      (a.spatial === 'gpp' || a.spatial === 'nngp') ? '                updater   = list(GammaEta = FALSE),' : null,
+      '                verbose   = verbose)', '',
+      (a.spatial === 'gpp' || a.spatial === 'nngp') ? this.cmt('# GammaEta must be switched off: that updater is not implemented for\n# GPP/NNGP. Pass it to EVERY call, including computePredictedValues()\n# in S3, or the run errors.') : null, '',
+      'saveRDS(m, sprintf("models/m_thin%d_samples%d_chains%d.rds",', '                   thin, samples, nChains))',
+      '', this.cmt('# If the run dies partway: sampleMcmc(..., saveToDisk = TRUE) writes'),
+      this.cmt('# per-chain checkpoints you can reassemble.'),
+      ...extra].filter(x => x !== null).join('\n');
+  }
+
+  codeS3() {
+    const a = this.state.a, L = [], g = this.gcol(), t = this.tcol();
+    const push = (...x) => x.forEach(v => { if (v !== null) L.push(v); });
+    const upd = (a.spatial === 'gpp' || a.spatial === 'nngp') ? ',\n                                 updater = list(GammaEta = FALSE)' : '';
+    push('# ══ S3 · DIAGNOSE ════════════════════════════════════════════════',
+      this.cmt('# Nothing in S4 may be interpreted until this script passes.'),
+      '', 'library(Hmsc); library(coda)', this.loadBlock(), this.figBlock(),
+      '# 1 · Convergence ---------------------------------------------------',
+      'post <- convertToCodaObject(m)', '',
+      this.cmt('# coda\u2019s Gelman\u2013Rubin point estimate — the statistic the HMSC book'),
+      this.cmt('# and most JSDM papers report. For the stricter rank-normalised split'),
+      this.cmt('# R-hat of Vehtari et al. (2021), swap the ge <- line for:'),
+      this.cmt('#   ge <- apply(as.array(x), 2, posterior::rhat)   # ceiling 1.01, not 1.05'),
+      'chk <- function(x, nm) {', '  ge <- gelman.diag(x, multivariate = FALSE)$psrf[, 1]',
+      '  es <- effectiveSize(x)', '  cat(sprintf("%-8s  max R-hat %.3f   min ESS %5.0f   %s\\n",',
+      '              nm, max(ge), min(es),', '              if (max(ge) <= ' + a.rhat + ' && min(es) >= ' + a.ess + ') "OK" else "FAIL"))',
+      '  invisible(data.frame(param = nm, rhat = ge, ess = es))', '}', '',
+      'd <- rbind(chk(post$Beta,  "Beta"),',
+      a.ranLevels.length ? '           chk(post$Omega[[1]], "Omega"),' : null,
+      a.traits !== 'none' ? '           chk(post$Gamma, "Gamma"),' : null,
+      (a.spatial !== 'none' && a.ranLevels.includes('group')) ? '           chk(post$Alpha[[' + (a.ranLevels.indexOf('group') + 1) + ']], "Alpha"),   ' + (this.cmt('# [[k]] = the ' + g + ' level, in ranLevels order') || '') : null,
+      '           NULL)', '',
+      this.cmt('# worst offenders \u2014 these tell you what to fix'),
+      'head(d[order(-d$rhat), ], 10)', '',
+      this.cmt('# Traces for the four worst parameters — 4 rows of trace + density.'),
+      'bnm   <- colnames(post$Beta[[1]])',
+      'worst <- intersect(rownames(d)[order(-d$rhat)], bnm)   ' + (this.cmt('# Beta only') || ''),
+      'if (!length(worst)) worst <- bnm',
+      'fig("s3_traces.pdf", plot(post$Beta[, head(worst, 4)]), h = 10)', '',
+      this.cmt('# WHEN IT FAILS, in order of what to try:'),
+      this.cmt('#  1. climb the thinning ladder: 1 -> 10 -> 100 -> 1000, raising'),
+      this.cmt('#     transient with it (500 * thin). Costs 10x per rung.'),
+      this.cmt('#  2. lower nfMax \u2014 too many latent factors are unidentified and swap'),
+      this.cmt('#  3. drop one member of a collinear covariate pair (do NOT rescale by'),
+      this.cmt('#     hand \u2014 Hmsc already scales X internally)'),
+      this.cmt('#  4. drop a random level whose variance is pinned at zero'),
+      this.cmt('#  5. only then suspect the model is wrong for the data'),
+      this.cmt('# If you exhaust the compute budget before converging, say so and'),
+      this.cmt('# treat the estimates as unreliable \u2014 that is the honest outcome.'), '',
+      '# 2 · Posterior predictive checks -----------------------------------',
+      'preds <- computePredictedValues(m, expected = TRUE' + upd + ')',
+      'MF    <- evaluateModelFit(hM = m, predY = preds)',
+      'fit <- data.frame(species = colnames(m$Y),',
+      a.response === 'pa' ? '                  tjurR2 = round(MF$TjurR2, 3), auc = round(MF$AUC, 3))' : '                  r2 = round(MF$R2, 3), rmse = round(MF$RMSE, 3))',
+      'print(fit)', '',
+      this.cmt('# does the model reproduce prevalence and richness?'),
+      'ppc <- apply(preds, c(1, 2), mean)',
+      'fig("s3_ppc.pdf", {',
+      '  plot(colMeans(m$Y, na.rm = TRUE), colMeans(ppc), pch = 16,',
+      '       xlab = "observed prevalence", ylab = "predicted"); abline(0, 1)',
+      '  plot(table(rowSums(m$Y)), main = "richness per row")',
+      '}, w = 7, h = 6)', '');
+    push('# 3 · Blocked cross-validation --------------------------------------');
+    if (a.cv === 'random' || a.cv === 'both') push('part.r <- createPartition(m, nfolds = ' + a.nfolds + ')',
+      'cv.r   <- computePredictedValues(m, partition = part.r, nParallel = ' + a.chains + upd + ')',
+      'MF.r   <- evaluateModelFit(hM = m, predY = cv.r)', '');
+    if ((a.cv === 'group' || a.cv === 'both') && a.ranLevels.includes('group')) push('part.g <- createPartition(m, nfolds = ' + Math.min(a.nfolds, a.nGroups) + ', column = "' + g + '")   ' + (this.cmt('# spatial transfer') || ''),
+      'cv.g   <- computePredictedValues(m, partition = part.g, nParallel = ' + a.chains + upd + ')',
+      'MF.g   <- evaluateModelFit(hM = m, predY = cv.g)', '');
+    if ((a.cv === 'time' || a.cv === 'both') && a.ranLevels.includes('time')) push('part.t <- createPartition(m, nfolds = ' + a.nTimes + ', column = "' + t + '")   ' + (this.cmt('# temporal transfer') || ''),
+      'cv.t   <- computePredictedValues(m, partition = part.t, nParallel = ' + a.chains + upd + ')',
+      'MF.t   <- evaluateModelFit(hM = m, predY = cv.t)', '');
+    if ((a.cv === 'group' || a.cv === 'time' || a.cv === 'both') && !a.ranLevels.length) push(this.cmt('# Blocked folds need the grouping column in studyDesign \u2014 add the'),
+      this.cmt('# corresponding random level in S1 first.'), '');
+    const M = a.response === 'pa' ? 'AUC' : 'R2';
+    if ((a.cvExtras || []).includes('cond')) {
+      if (!a.ranLevels.length) push(this.cmt('# Conditional CV is selected but there are no random levels, so there'),
+        this.cmt('# is no Omega for the other species to inform anything through. Skipped.'), '');
+      else if (this.sp().length < 4) push(this.cmt('# Conditional CV is selected but ' + this.sp().length + ' species cannot be split into'),
+        this.cmt('# informative folds. Skipped.'), '');
+      else push('# 3b · Conditional cross-validation ----------------------------------',
+        this.cmt('# The direct test of whether Omega is worth anything predictively.'),
+        this.cmt('# Ordinary CV holds out ' + this.unit() + 's and predicts them from the'),
+        this.cmt('# environment alone. This additionally splits the SPECIES into folds:'),
+        this.cmt('# when predicting one fold, the others are treated as observed at the'),
+        this.cmt('# held-out ' + this.unit() + 's, so the associations get to contribute.'),
+        this.cmt('# If this does not beat the unconditional score, your association'),
+        this.cmt('# matrix is not carrying usable information.'),
+        (a.cv === 'random' || a.cv === 'both')
+          ? 'part.c <- part.r   ' + (this.cmt('# reuse the random folds, so the two scores are matched') || '')
+          : 'part.c <- createPartition(m, nfolds = ' + a.nfolds + ')',
+        'part.sp <- rep(1:3, length.out = ncol(m$Y))   ' + (this.cmt('# three species folds') || ''),
+        'cv.c <- computePredictedValues(m, partition = part.c, partition.sp = part.sp,',
+        '                               mcmcStep = 100, nParallel = ' + a.chains + upd + ')',
+        this.cmt('#   mcmcStep > 1 is required: the held-out species are imputed by extra'),
+        this.cmt('#   MCMC steps, and this is what makes conditional CV expensive.'),
+        'MF.c <- evaluateModelFit(hM = m, predY = cv.c)', '',
+        (a.cv === 'random' || a.cv === 'both') ? null : 'cv.u <- computePredictedValues(m, partition = part.c, nParallel = ' + a.chains + upd + ')',
+        (a.cv === 'random' || a.cv === 'both') ? null : 'MF.u <- evaluateModelFit(hM = m, predY = cv.u)',
+        (a.cv === 'random' || a.cv === 'both') ? null : this.cmt('#   The unconditional score on the SAME folds. Comparing the conditional'),
+        (a.cv === 'random' || a.cv === 'both') ? null : this.cmt('#   score against the in-sample fit, or against a differently blocked'),
+        (a.cv === 'random' || a.cv === 'both') ? null : this.cmt('#   partition, would not isolate what the associations contribute.'),
+        (a.cv === 'random' || a.cv === 'both') ? null : '',
+        'cat(sprintf("mean ' + M + ' on the same folds \u2014 unconditional %.3f  vs  conditional %.3f\\n",',
+        '            mean(' + ((a.cv === 'random' || a.cv === 'both') ? 'MF.r' : 'MF.u') + '$' + M + ', na.rm = TRUE), mean(MF.c$' + M + ', na.rm = TRUE)))', '');
+    }
+    push('res <- data.frame(species = colnames(m$Y),', '                  fit = MF$' + M
+      + ((a.cv === 'random' || a.cv === 'both') ? ',\n                  cv_random = MF.r$' + M : '')
+      + (((a.cv === 'group' || a.cv === 'both') && a.ranLevels.includes('group')) ? ',\n                  cv_' + g + ' = MF.g$' + M : '')
+      + (((a.cv === 'time' || a.cv === 'both') && a.ranLevels.includes('time')) ? ',\n                  cv_' + t + ' = MF.t$' + M : '') + ')',
+      'res[-1] <- round(res[-1], 3)', 'print(res)',
+      'saveRDS(list(fit = fit, cv = res), "models/s3_diagnostics.rds")', '',
+      this.cmt('# rare species: held-out metrics are unstable. Report them, flag them.'), '',
+      '# 4 · Is Omega itself stable? ---------------------------------------',
+      this.cmt('# an association that vanishes when one ' + g + ' is withheld is not a finding'),
+      a.ranLevels.length ? 'assoc.full <- computeAssociations(m)[[1]]$mean' : this.cmt('# no random levels \u2014 no association matrix exists'), '');
+    if (a.ranLevels.length && a.ranLevels[0] !== 'sample') push('# 5 · Parameter recovery ------------------------------------------------',
+      this.cmt('# SKIPPED. S0 simulates its shared latent factor per ROW, so the truth'),
+      this.cmt('# it saves is a ' + this.unit() + '-level Omega. Your first random level is'),
+      this.cmt('# ' + (a.ranLevels[0] === 'group' ? g : t) + ', so computeAssociations(m)[[1]] is not comparable to it.'),
+      this.cmt('# Add the ' + this.unit() + '-level random effect to run the recovery test.'));
+    if (a.ranLevels[0] === 'sample') push('# 5 · Parameter recovery (simulated data only) -------------------------',
+      this.cmt('# Runs only if S0 wrote data/truth.rds. Latent factors are identified'),
+      this.cmt('# only up to sign and rotation, so the fitted Lambda cannot be'),
+      this.cmt('# correlated against the true one. Omega = t(Lambda) %*% Lambda is'),
+      this.cmt('# invariant to both \u2014 and it is the quantity you report.'),
+      'if (file.exists("data/truth.rds")) {',
+      '  truth <- readRDS("data/truth.rds")',
+      '  Lam   <- if (is.matrix(truth$lambda)) truth$lambda else rbind(truth$lambda)',
+      '  stopifnot(ncol(Lam) == ncol(m$Y))',
+      '  cat("\\n*** SIMULATED DATA: data/truth.rds is present, so these results\\n",',
+      '      "*** describe fake data. Delete it once the real file is in use.\\n")',
+      this.cmt('  # Implied true residual CORRELATION: loadings plus the unit probit'),
+      this.cmt('  # residual variance, on the same scale computeAssociations() returns.'),
+      '  Otrue <- cov2cor(crossprod(Lam) + diag(ncol(m$Y)))',
+      '  ut2   <- upper.tri(Otrue)',
+      '  if (sum(ut2) < 3) {',
+      '    message("Too few species pairs to correlate — recovery check skipped.")',
+      '  } else {',
+      '  cat(sprintf("Omega recovery:   r = %+.2f\\n",',
+      '              cor(Otrue[ut2], assoc.full[ut2])))', '',
+      this.cmt('  # The harder test: does it get the ZEROS right? A model that reports'),
+      this.cmt('  # structure everywhere scores well on correlation alone.'),
+      '  true0 <- abs(Otrue[ut2]) < 0.01',
+      '  if (any(true0)) cat(sprintf("False positives: %.0f%% of the %d truly",',
+      '      100 * mean(abs(assoc.full[ut2][true0]) > 0.2), sum(true0)),',
+      '      "unassociated pairs estimated at |r| > 0.2\\n")',
+      '  }',
+      '}');
+    return L.join('\n');
+  }
+
+  codeS4() {
+    const a = this.state.a, o = a.outputs, L = [], t = this.tcol();
+    const push = (...x) => x.forEach(v => { if (v !== null) L.push(v); });
+    const live = this.liveCovs();
+    const focal = (live.find(c => c.type === 'cont') || live[0] || {}).r || null;
+    push('# ══ S4 · INTERPRET ═══════════════════════════════════════════════',
+      this.cmt('# Only run after S3 passes.'), '',
+      'library(Hmsc); library(corrplot)', this.loadBlock(), this.figBlock());
+    if (o.includes('vp')) push('# Variance partitioning ---------------------------------------------',
+      this.cmt('# How much of each species\u2019 explained variation comes from where.'),
+      this.cmt('# Grouping matters: HMSC counts co-variation WITHIN a group into that'),
+      this.cmt('# group and ignores co-variation BETWEEN groups \u2014 so x and x^2 must sit'),
+      this.cmt('# together, and the sampling terms must be their own group or you'),
+      this.cmt('# cannot tell detectability from ecology.'),
+      'cn  <- colnames(m$X)', 'grp <- rep(1L, length(cn))   ' + (this.cmt('# 1 = environment (and the intercept)') || ''),
+      (() => {
+        const names = ['environment'], lines = [];
+        const samp = live.filter(c => c.type === 'offset' || /method|gear|observer|effort/i.test(c.r));
+        if (samp.length) { names.push('sampling'); lines.push('grp[grepl("' + samp.map(c => c.r).join('|') + '", cn)] <- ' + names.length + 'L'); }
+        if (a.timeMode === 'trend') { names.push('trend'); lines.push('grp[grepl("' + t + '_c", cn)] <- ' + names.length + 'L'); }
+        return lines.concat(['',
+          (this.cmt('# Warnings here are collected rather than left as R\u2019s useless "there\n# were 50 or more warnings" \u2014 they are usually one species or one\n# covariate with no variation, and you want to know WHICH.') || ''),
+          'vpw <- character()',
+          'VP  <- withCallingHandlers(',
+          '  computeVariancePartitioning(m, group = grp,',
+          '                              groupnames = c(' + names.map(n => '"' + n + '"').join(', ') + ')),',
+          '  warning = function(w) {',
+          '    vpw <<- c(vpw, conditionMessage(w)); invokeRestart("muffleWarning")',
+          '  })',
+          'if (length(vpw)) { cat(length(vpw), "warnings from VP:\\n"); print(table(vpw)) }'].filter(Boolean)).join('\n');
+      })(),
+      'fig("s4_variance_partitioning.pdf",',
+      '    plotVariancePartitioning(m, VP = VP, las = 2, horiz = FALSE),',
+      '    w = max(7, 0.35 * ncol(m$Y)), h = 7)',
+      'round(VP$vals, 3)',
+      a.traits !== 'none' ? 'VP$R2T$Beta   ' + (this.cmt('# how much of the variation in niches traits explain') || '') : null, '');
+    if (o.includes('beta')) push('# Species\u2013environment responses --------------------------------------',
+      'postBeta <- getPostEstimate(m, parName = "Beta")',
+      'fig("s4_beta.pdf",',
+      '    plotBeta(m, post = postBeta, param = "Support", supportLevel = 0.95,',
+      '             split = 0.4, spNamesNumbers = c(TRUE, FALSE)),',
+      '    w = 9, h = max(6, 0.3 * ncol(m$Y)))',
+      this.cmt('# "Support" = the posterior probability the coefficient is positive.'),
+      this.cmt('# Colour at 0.95 means 95% of the posterior is on one side of zero.'), '');
+    if (o.includes('gamma') && a.traits !== 'none') push('# Traits \u2192 responses --------------------------------------------------',
+      'postGamma <- getPostEstimate(m, parName = "Gamma")',
+      'fig("s4_gamma.pdf",',
+      '    plotGamma(m, post = postGamma, param = "Support", supportLevel = 0.95))', '');
+    if (o.includes('omega') && !a.ranLevels.length) push('# Residual associations ------------------------------------------------',
+      this.cmt('# SKIPPED: no random level, so Omega does not exist. computeAssociations()'),
+      this.cmt('# would error here. Add a random level in S1 if you want co-occurrence.'), '');
+    if (o.includes('omega') && a.ranLevels.length) push('# ★ Residual associations \u2014 the co-occurrence answer -------------------',
+      this.cmt('# Omega, converted to correlations. Positive = these two co-occur more'),
+      this.cmt('# than the modelled predictors explain. A statistical claim, not a'),
+      this.cmt('# demonstrated interaction: it may be a shared unmeasured driver.'),
+      'OmegaCor <- computeAssociations(m)',
+      'lvl <- 1   ' + (this.cmt('# ' + (a.ranLevels[0] === 'sample' ? this.unit() : a.ranLevels[0] === 'group' ? this.gcol() : this.tcol()) + '-level associations') || ''),
+      'sup <- ((OmegaCor[[lvl]]$support > 0.95) +',
+      '        (OmegaCor[[lvl]]$support < 0.05) > 0) * OmegaCor[[lvl]]$mean',
+      'fig("s4_associations.pdf",',
+      '    corrplot(sup, method = "color", type = "lower", tl.col = "black",',
+      '             tl.cex = 0.8, title = "Residual associations (0.95 support)",',
+      '             mar = c(0, 0, 2, 0)),',
+      '    w = max(7, 0.4 * ncol(m$Y)), h = max(7, 0.4 * ncol(m$Y)))', '',
+      this.cmt('# tabulate the supported pairs for the results section'),
+      'ut <- which(upper.tri(sup) & sup != 0, arr.ind = TRUE)',
+      'if (nrow(ut) == 0) {',
+      '  message("No species pairs reached 0.95 posterior support. For a small, ",',
+      '          "sparsely detected community this is a legitimate result: report ",',
+      '          "it as the absence of detectable residual structure.")',
+      '} else {',
+      '  pairs <- data.frame(sp1 = colnames(m$Y)[ut[, 1]],',
+      '                      sp2 = colnames(m$Y)[ut[, 2]],',
+      '                      r   = round(sup[ut], 2))',
+      this.cmt('  # Practical relevance: an association between two species the fixed'),
+      this.cmt('  # effects already keep apart is a number, not a finding.'),
+      '  pp <- predict(m, expected = TRUE)',
+      '  ph <- Reduce("+", pp) / length(pp)',
+      '  pairs$cooc <- round(mapply(function(i, j) mean(ph[, i] * ph[, j]),',
+      '                             ut[, 1], ut[, 2]), 3)',
+      '  pairs$relevant <- pairs$cooc > 0.01',
+      '  print(pairs[order(-abs(pairs$r)), ])',
+      '}', '');
+    if (o.includes('ladder') && a.ranLevels.length) push('# ★ Raw \u2192 residual ladder ----------------------------------------------',
+      this.cmt('# The most persuasive way to present associations: fit the same'),
+      this.cmt('# community three ways and show which associations survive each layer'),
+      this.cmt('# of control. Anything that disappears when you add a covariate WAS'),
+      this.cmt('# that covariate. Note this refits the model twice more.'),
+      'mk <- function(form, rl) Hmsc(Y = m$Y, XData = m$XData, XFormula = form,',
+      '                              studyDesign = m$studyDesign, ranLevels = rl,',
+      '                              distr = "' + this.distr() + '")', '',
+      'ladder <- list(',
+      '  raw  = mk(~1, m$ranLevels),            ' + (this.cmt('# no covariates: raw co-occurrence') || ''),
+      '  env  = mk(m$XFormula, m$ranLevels[1]), ' + (this.cmt('# + environment, one random level') || ''),
+      '  full = m                               ' + (this.cmt('# + all random levels (the main model)') || ''),
+      ')',
+      'ladder[1:2] <- lapply(ladder[1:2], sampleMcmc, thin = thin, samples = samples,',
+      '                      transient = ' + a.transientMult + ' * thin, nChains = nChains, nParallel = nChains)', '',
+      'idx <- which(upper.tri(matrix(0, ncol(m$Y), ncol(m$Y))), arr.ind = TRUE)',
+      'surv <- sapply(ladder, function(mm) {',
+      '  A <- computeAssociations(mm)[[1]]',
+      '  s <- ((A$support > 0.95) + (A$support < 0.05) > 0) * A$mean',
+      '  s[upper.tri(s)]',
+      '})',
+      'rownames(surv) <- apply(idx, 1,',
+      '                        function(k) paste(colnames(m$Y)[k], collapse = " - "))',
+      'round(surv, 2)   ' + (this.cmt('# read across: which pairs survive the controls') || ''), '');
+    if (o.includes('gradient') && focal) push('# Response gradients ---------------------------------------------------',
+      'Gradient <- constructGradient(m, focalVariable = "' + focal + '")',
+      'predY <- predict(m, Gradient = Gradient, expected = TRUE)',
+      'fig("s4_gradient.pdf", {',
+      '  plotGradient(m, Gradient, pred = predY, measure = "S", showData = TRUE)   ' + (this.cmt('# richness') || ''),
+      '  plotGradient(m, Gradient, pred = predY, measure = "Y", index = 1, showData = TRUE)',
+      '}, w = 7, h = 6)', '');
+    if (o.includes('spatial') && a.spatial !== 'none' && a.ranLevels.includes('group')) push('# Spatial scale of the latent factors -----------------------------------',
+      this.cmt('# alpha = the distance at which shared latent structure decays.'),
+      this.cmt('# Alpha lives on the coda object, indexed by random level in the same'),
+      this.cmt('# order as ranLevels \u2014 [[' + (a.ranLevels.indexOf('group') + 1) + ']] is the ' + this.gcol() + ' level here.'),
+      'alpha <- convertToCodaObject(m)$Alpha[[' + (a.ranLevels.indexOf('group') + 1) + ']]',
+      'summary(alpha)', 'fig("s4_alpha.pdf", plot(alpha), h = 9)', '');
+    if (o.includes('fit')) push('# Fit summary table ------------------------------------------------------',
+      'd3 <- readRDS("models/s3_diagnostics.rds")',
+      'write.csv(d3$cv, "output/model_fit.csv", row.names = FALSE)', '');
+    if (a.timeMode === 'trend') push('# Directional change -----------------------------------------------------',
+      this.cmt('# the centred ' + t + ' term is already in Beta; pull its row out'),
+      'yr <- which(colnames(m$X) == "' + t + '_c")',
+      'pb <- getPostEstimate(m, parName = "Beta")',
+      'data.frame(species = colnames(m$Y),',
+      '           ' + t + '_effect = round(pb$mean[yr, ], 3),',
+      '           support = round(pb$support[yr, ], 2))', '',
+      this.cmt('# split-period comparison: refit S1\u2013S2 on early and late halves and'),
+      this.cmt('# compare Beta and Omega posteriors descriptively (overlap, sign).'), '');
+    push('saveRDS(list(VP    = if (exists("VP")) VP else NULL,',
+      '             assoc = if (exists("OmegaCor")) OmegaCor else NULL),',
+      '        "output/s4_results.rds")');
+    return L.join('\n');
+  }
+
+  codeS5() {
+    const a = this.state.a, p = a.preds, ext = a.external, L = [], g = this.gcol();
+    const push = (...x) => x.forEach(v => { if (v !== null) L.push(v); });
+    const live = this.liveCovs(), sp = this.sp();
+    const focal = (live.find(c => c.type === 'cont') || live[0] || {}).r;
+    push('# ══ S5 · PREDICT ═════════════════════════════════════════════════',
+      this.cmt('# The last step of the Hmsc workflow. Predictions at your own survey'),
+      this.cmt('# coordinates are what any external product gets compared against.'),
+      '', 'library(Hmsc)', this.loadBlock(), this.figBlock(),
+      'da <- readRDS("models/analysis_data.rds")   ' + (this.cmt('# the rows the model was fitted on') || ''),
+      'dir.create("output", showWarnings = FALSE)', '');
+    if (p.includes('gradient') && focal) push('# Covariate gradient ------------------------------------------------',
+      'Gradient <- constructGradient(m, focalVariable = "' + focal + '")',
+      this.cmt('#   non.focalVariables = list(x = list(3, "value")) pins a covariate'),
+      'pG <- predict(m, Gradient = Gradient, expected = TRUE)',
+      'fig("s5_gradient.pdf", {',
+      '  plotGradient(m, Gradient, pred = pG, measure = "Y", index = 1, showData = TRUE)',
+      p.includes('rich') ? '  plotGradient(m, Gradient, pred = pG, measure = "S", showData = TRUE)' : null,
+      '}, w = 7, h = 6)', '');
+    if (p.includes('sites')) push('# Predictions at the survey coordinates ------------------------------',
+      this.cmt('# same rows as the observations, so everything is directly comparable'),
+      'pS   <- predict(m, expected = TRUE)',
+      'phat <- Reduce("+", pS) / length(pS)   ' + (this.cmt('# posterior mean occurrence prob.') || ''),
+      'colnames(phat) <- colnames(m$Y)',
+      'write.csv(data.frame(row = seq_len(nrow(phat)), phat),',
+      '          "output/pred_at_rows.csv", row.names = FALSE)', '');
+    if (p.includes('grid')) {
+      const lv = a.ranLevels, t = this.tcol();
+      const sdCols = [], rlCols = [];
+      lv.forEach(k => {
+        if (k === 'sample') { sdCols.push('  unit   = as.factor(paste0("new", seq_len(nrow(grid))))'); rlCols.push('unit = m$ranLevels$unit'); }
+        if (k === 'group') { sdCols.push('  ' + g.padEnd(6) + ' = as.factor(grid$cell)'); rlCols.push(g + ' = ' + (a.spatial === 'none' ? 'm$ranLevels$' + g : 'rL.g')); }
+        if (k === 'time') { sdCols.push('  ' + t.padEnd(6) + ' = factor(grid$' + t + ', levels = levels(m$studyDesign$' + t + '))'); rlCols.push(t + ' = m$ranLevels$' + t); }
+      });
+      push('# Prediction grid ----------------------------------------------------',
+        'grid <- read.csv("data/grid.csv")   ' + (this.cmt('# lon, lat, cell' + (lv.includes('time') ? ', ' + t : '') + ' + every covariate in XFormula') || ''),
+        a.spatial !== 'none' && lv.includes('group') ? 'xy.g <- as.matrix(grid[, c("lon", "lat")]); rownames(xy.g) <- grid$cell' : null,
+        a.spatial !== 'none' && lv.includes('group') ? 'rL.g <- HmscRandomLevel(sData = xy.g)' : null,
+        this.cmt('# studyDesign for new units must carry a column for EVERY random level'),
+        this.cmt('# in the fitted model (' + (lv.length ? lv.map(k => k === 'sample' ? 'unit' : k === 'group' ? g : t).join(', ') : 'none') + ') — a partial one errors inside predict().'),
+        this.cmt('# Unseen levels are fine: their latent scores are drawn from the prior.'),
+        sdCols.length ? 'sdNew <- data.frame(' : null,
+        sdCols.length ? sdCols.join(',\n') : null,
+        sdCols.length ? ')' : null, '',
+        'stopifnot(all(all.vars(m$XFormula) %in% names(grid)))',
+        'pGrid <- predict(m, XData = grid[, all.vars(m$XFormula), drop = FALSE],',
+        sdCols.length ? '                 studyDesign = sdNew, ranLevels = list(' + rlCols.join(', ') + '),' : null,
+        '                 expected = TRUE, predictEtaMean = TRUE)',
+        'grid$pred <- Reduce("+", pGrid)[, 1] / length(pGrid)',
+        this.cmt('# Every factor level in the grid must also exist in the training data,'),
+        this.cmt('# or predict() errors. Check with setdiff() before you run it.'), '');
+    }
+    if (p.includes('cond') && a.ranLevels.length && sp.length > 1) push('# Conditional prediction ----------------------------------------------',
+      this.cmt('# "given that A was recorded here, how likely is B?" \u2014 the association'),
+      this.cmt('# matrix put to work. Set the species you want predicted to NA and'),
+      this.cmt('# leave the conditioning species at their observed values.'),
+      this.cmt('# NOTE: this only helps where you actually KNOW the other species\u2019'),
+      this.cmt('# state, i.e. partially-surveyed rows \u2014 not unsampled ground.'),
+      'focal_c <- "' + sp[sp.length - 1] + '"   ' + (this.cmt('# the species you want predicted') || ''),
+      'cond    <- "' + sp[0] + '"   ' + (this.cmt('# the species whose state you know') || ''),
+      'Yc <- m$Y', 'Yc[, focal_c] <- NA',
+      'pC <- predict(m, Yc = Yc, expected = TRUE)',
+      'pc <- Reduce("+", pC) / length(pC)',
+      'fig("s5_conditional.pdf",',
+      '    boxplot(pc[, focal_c] ~ m$Y[, cond],',
+      '            xlab = paste(cond, "recorded"), ylab = paste("P(", focal_c, ")")),',
+      '    w = 6, h = 6)', '');
+    if (ext.length) push('# ══ External products ═════════════════════════════════════════════',
+      this.cmt('# Your survey is the reference. Extract each product AT THE SURVEY'),
+      this.cmt('# COORDINATES so the product, the model and the observations sit on'),
+      this.cmt('# the same rows. Comparing map to map compares two sets of guesses.'),
+      'library(terra)' + (ext.includes('suit') ? '; library(ecospat)' : ''),
+      'focal <- "' + (sp[0] || 'species_a') + '"   ' + (this.cmt('# repeat the block per species') || ''),
+      'obs1  <- m$Y[, focal]',
+      'ok    <- !is.na(obs1)   ' + (this.cmt('# guard: NA in Y must not flow into the metrics') || ''),
+      'pts <- terra::vect(da[, c("lon", "lat")], geom = c("lon", "lat"),',
+      '                   crs = "EPSG:4326")', '');
+    if (ext.includes('suit')) push('# Continuous suitability layer ----------------------------------------',
+      this.cmt('# NOT a calibrated occurrence probability: it ranks environmental'),
+      this.cmt('# favourability and knows nothing about pressure or dispersal.'),
+      this.cmt('# The Boyce index is built for exactly that kind of surface.'),
+      'r    <- terra::rast(file.path("data/products", paste0(focal, ".tif")))',
+      'suit <- terra::extract(r, pts)[, 2]',
+      'fig("s5_boyce.pdf",',
+      '    b <- ecospat::ecospat.boyce(fit = suit[ok],',
+      '                                obs = suit[ok & obs1 == 1], PEplot = TRUE))',
+      'b$cor   ' + (this.cmt('# ~1 good, ~0 no better than random, <0 inverted') || ''), '');
+    if (ext.includes('range')) push('# Range / distribution polygons \u2014 binary -------------------------------',
+      'rng    <- terra::vect("data/products/ranges.shp")',
+      'inside <- !is.na(terra::extract(rng, pts)[, 2])',
+      this.cmt('# Pin the factor levels: a coarse polygon can contain every survey'),
+      this.cmt('# point, and a rare species can have no detections \u2014 either collapses'),
+      this.cmt('# table() to one row or column.'),
+      'tab <- table(predicted = factor(inside[ok], levels = c(FALSE, TRUE)),',
+      '             observed  = factor(obs1[ok] == 1, levels = c(FALSE, TRUE)))',
+      'sens <- tab[2, 2] / sum(tab[, 2]); spec <- tab[1, 1] / sum(tab[, 1])',
+      'c(sensitivity = sens, specificity = spec, TSS = sens + spec - 1)', '');
+    if (ext.includes('occ')) push('# Presence-only occurrence records -------------------------------------',
+      'occ <- read.csv("data/products/occurrences.csv")',
+      this.cmt('# presence-only: report spatial overlap with your detections, not TSS \u2014'),
+      this.cmt('# absence of a record is not a record of absence.'), '');
+    if (ext.length) push('# Head-to-head table ---------------------------------------------------',
+      'comparison <- data.frame(',
+      '  species  = colnames(m$Y),',
+      '  hmsc_fit = readRDS("models/s3_diagnostics.rds")$cv$fit'
+        + (ext.includes('suit') ? ',\n  product_boyce = NA' : '')
+        + (ext.includes('range') ? ',\n  range_tss = NA' : ''),
+      ')',
+      'write.csv(comparison, "output/product_comparison.csv", row.names = FALSE)');
+    return L.join('\n');
+  }
+
+  codeFor(tab) {
+    return { setup:this.codeSetup(), s0:this.codeS0(), s1:this.codeS1(), s2:this.codeS2(),
+             s3:this.codeS3(), s4:this.codeS4(), s5:this.codeS5() }[tab] || '';
+  }
+
+  highlightMap(stepId, tab) {
+    const h = Component.HL[stepId];
+    if (!h || h.tab !== tab) return { flags: null, count: 0, tab: h ? h.tab : null };
+    const text = this.codeFor(tab).split('\n');
+    const flags = new Array(text.length).fill(false);
+    if (h.all) { flags.fill(true); return { flags, count: text.length, tab: h.tab }; }
+    (h.ranges || []).forEach(([start, stop]) => {
+      let on = false;
+      text.forEach((l, k) => {
+        if (!on && start.test(l)) { on = true; }
+        else if (on && stop && stop.test(l)) { on = false; }
+        if (on) flags[k] = true;
+      });
+    });
+    (h.lines || []).forEach(re => text.forEach((l, k) => { if (re.test(l)) flags[k] = true; }));
+    return { flags, count: flags.filter(Boolean).length, tab: h.tab };
+  }
+
+  cardRows() {
+    const a = this.state.a, R = [], add = (k, v) => R.push({ k, v });
+    const sp = this.sp(), g = this.gcol(), t = this.tcol(), u = this.unit();
+    add('Sampling unit', 'One row = one ' + u);
+    add('Dimensions', a.nUnits + ' ' + u + 's · ' + a.nGroups + ' ' + g + 's · ' + a.nTimes + ' ' + t + 's');
+    add('Community', sp.length + ' species, prevalence ' + a.rarePrev + '–' + a.commonPrev + '%');
+    add('Species', sp.join(', ') || '— none listed —');
+    add('Response', { pa:'Detection / non-detection', counts:'Counts', hurdle:'Hurdle (2 models)', normal:'Continuous' }[a.response] + ' → distr = "' + this.distr() + '"');
+    add('XFormula', this.formula());
+    const gaps = this.gapCovs();
+    if (gaps.length) add('Missing covariates', gaps.map(c => c.r).join(', ') + ' → ' + { drop:'excluded from the model', strat:'main model omits them; secondary model on complete rows', impute:'multiple imputation — SPECIFY IN S1 (script halts until you do)', complete:'complete cases only' }[a.missHandling]);
+    add('Collinearity', { drop:'Weaker member of correlated pairs dropped', keep:'Both kept, interpreted jointly', resid:'Residualised' }[a.collin]);
+    add('Traits', { none:'None', shrink:'1–2, shrinkage only', full:'Full trait model' }[a.traits]);
+    add('Phylogeny', { none:'None', tax:'Taxonomic tree', tree:'Dated phylogeny' }[a.phylo]);
+    add('Random levels', a.ranLevels.map(r => r === 'sample' ? u : r === 'group' ? g : t).join(', ') || '— none —');
+    add('Omega defined at', a.ranLevels.includes('sample') ? 'the ' + u + ' — co-occurrence within one row' : (a.ranLevels[0] ? (a.ranLevels[0] === 'group' ? g : t) : 'nothing — no random level'));
+    add(g + ' structure', { none:'Unstructured', spatial:'Full spatial GP', gpp:'GPP (knots)', nngp:'NNGP' }[a.spatial]);
+    add(t, { random:'Random level only', fixed:'Fixed factor', trend:'Centred linear trend + random level' }[a.timeMode]);
+    add('Latent factors', 'nfMax = ' + a.nfMax);
+    add('Priors', { default:'Hmsc defaults (a1 = a2 = 50) + sensitivity refit', tight:'Loosened shrinkage, a1 = a2 = 3', custom:'Custom prior — SPECIFY IN S1 (script halts until you do)' }[a.priors]);
+    add('MCMC', a.chains + ' chains · ' + a.samples + ' samples · thin ' + a.thin + ' · transient ' + (a.transientMult * a.thin).toLocaleString() + ' (' + a.transientMult + ' × thin)');
+    add('Est. run time', this.fmtHours(this.runtimeHours()) + ' per chain');
+    add('Convergence bar', 'R-hat ≤ ' + a.rhat + ', ESS ≥ ' + a.ess);
+    add('Cross-validation', ({ random:'Random k-fold', group:'Leave-' + g + '-out', time:'Leave-' + t + '-out', both:'Leave-' + g + '-out + leave-' + t + '-out' }[a.cv])
+      + ((a.cvExtras || []).includes('cond') ? ' · plus conditional CV (does Omega improve prediction?)' : ''));
+    add('Outputs', a.outputs.join(', ') || '— none —');
+    add('Predictions', (a.preds || []).join(', ') || '— none —');
+    add('External products', (a.external || []).join(', ') || '— none —');
+    add('Progress', (a.handoff || []).length + ' of 14 checklist items done');
+    add('Interpretation limit', 'Detection-conditioned occurrence; associations are statistical, not demonstrated interactions.');
+    add('Software', 'Hmsc — record packageVersion("Hmsc") from output/versions.txt (S1 writes it)');
+    add('Reproducibility', 'S0 simulates a test dataset with the same columns; output/sessionInfo.txt pins the environment');
+    return R;
+  }
+
+  copy = () => {
+    const t = this.state.tab;
+    const txt = t === 'card' ? this.cardRows().map(r => r.k + ': ' + r.v).join('\n') : this.codeFor(t);
+    try { navigator.clipboard.writeText(txt); } catch (e) {}
+    this.setState({ copied: true });
+    clearTimeout(this._t); this._t = setTimeout(() => this.setState({ copied: false }), 1600);
+  };
+
+  renderVals() {
+    const a = this.state.a, steps = this.allSteps();
+    const i = Math.min(this.state.i, steps.length - 1), st = steps[i];
+    const acc = 'var(--color-accent)';
+
+    const groups = [];
+    steps.forEach((s, idx) => {
+      const grp = groups.find(x => x.label === s.group) || (groups.push({ label: s.group, steps: [] }), groups[groups.length - 1]);
+      const on = idx === i, done = idx < i;
+      grp.steps.push({
+        title: s.title, mark: done ? '✓' : String(idx + 1), go: () => this.go(idx),
+        style: 'display:flex;align-items:flex-start;gap:9px;width:100%;padding:7px 8px;border:0;border-radius:var(--radius-sm);cursor:pointer;font:inherit;font-size:12.5px;text-align:left;background:' + (on ? 'color-mix(in srgb, var(--color-accent) 14%, transparent)' : 'transparent') + ';color:' + (on ? 'var(--color-accent-200)' : done ? 'var(--color-neutral-400)' : 'var(--color-neutral-500)'),
+        dotStyle: 'flex:none;width:17px;height:17px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9.5px;margin-top:1px;border:1px solid ' + (on ? acc : done ? 'var(--color-accent-700)' : 'var(--color-neutral-800)') + ';color:' + (on ? acc : done ? 'var(--color-accent-400)' : 'var(--color-neutral-600)') + ';background:' + (on ? 'color-mix(in srgb, var(--color-accent) 18%, transparent)' : 'transparent')
+      });
+    });
+
+    const mkRadio = (key, opts) => opts.map(o => ({
+      group: key, checked: a[key] === o.v, pick: () => this.set(key, o.v),
+      label: o.label, note: o.note, badge: o.badge || '', consequence: a[key] === o.v ? o.cons : '',
+      cardStyle: 'position:relative;display:flex;gap:11px;align-items:flex-start;padding:11px 13px;border-radius:var(--radius-md);cursor:pointer;border:1px solid ' + (a[key] === o.v ? acc : 'var(--color-neutral-800)') + ';background:' + (a[key] === o.v ? 'color-mix(in srgb, var(--color-accent) 9%, var(--color-surface))' : 'var(--color-surface)'),
+      dotStyle: 'flex:none;width:15px;height:15px;margin-top:3px;border-radius:50%;border:1.5px solid ' + (a[key] === o.v ? acc : 'var(--color-neutral-700)') + ';background:' + (a[key] === o.v ? acc : 'transparent') + ';box-shadow:' + (a[key] === o.v ? 'inset 0 0 0 3.5px var(--color-surface)' : 'none'),
+      badgeStyle: o.badge ? 'font-size:10px;font-family:ui-monospace,Menlo,monospace;padding:1px 6px;border-radius:4px;background:var(--color-accent-900);color:var(--color-accent-300);font-weight:400' : 'display:none'
+    }));
+    const mkChecks = (key, opts) => opts.map(o => {
+      const on = (a[key] || []).includes(o.v);
+      return { checked: on, pick: () => this.toggle(key, o.v), label: o.label, note: o.note, tick: on ? '✓' : '',
+        chipStyle: 'position:relative;display:flex;align-items:center;gap:9px;padding:8px 12px 8px 10px;border-radius:var(--radius-md);cursor:pointer;border:1px solid ' + (on ? acc : 'var(--color-neutral-800)') + ';background:' + (on ? 'color-mix(in srgb, var(--color-accent) 9%, var(--color-surface))' : 'var(--color-surface)'),
+        tickStyle: 'flex:none;width:15px;height:15px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;border:1.5px solid ' + (on ? acc : 'var(--color-neutral-700)') + ';background:' + (on ? acc : 'transparent') + ';color:var(--color-bg)' };
+    });
+    const chipBtn = (on) => 'padding:4px 8px;border-radius:6px;cursor:pointer;font:inherit;font-size:11px;border:1px solid ' + (on ? acc : 'var(--color-neutral-800)') + ';background:' + (on ? 'color-mix(in srgb, var(--color-accent) 16%, transparent)' : 'transparent') + ';color:' + (on ? 'var(--color-accent-200)' : 'var(--color-neutral-500)');
+    const TYPES = [{ v:'cont', label:'number' }, { v:'factor', label:'category' }, { v:'offset', label:'effort' }];
+    const typeNote = { cont:'enters as-is; raw units', factor:'as.factor() → dummy columns', offset:'enters as log(x)' };
+
+    const fields = (st.fields || []).map(f => ({
+      label: f.label, hint: f.hint || '', unit: f.unit || '', foot: f.foot || '',
+      isNum: f.type === 'num', isNumRow: f.type === 'numrow', isTextRow: f.type === 'textrow',
+      isRadio: f.type === 'radio', isChecks: f.type === 'checks', isText: f.type === 'text',
+      isList: f.type === 'list', isCovs: f.type === 'covs',
+      value: a[f.key], onNum: e => this.set(f.key, Number(e.target.value)), onText: e => this.set(f.key, e.target.value),
+      items: (f.items || []).map(n => ({ label: n.label, value: a[n.k],
+        onNum: e => this.set(n.k, Number(e.target.value)), onText: e => this.set(n.k, e.target.value) })),
+      options: f.type === 'radio' ? mkRadio(f.key, f.options) : f.type === 'checks' ? mkChecks(f.key, f.options) : [],
+      rows: f.type === 'covs' ? a.covs.map(c => ({
+        name: c.r,
+        note: (Component.rn(c.r) && Component.rn(c.r) !== c.r ? 'written as ' + Component.rn(c.r) + ' · ' : '')
+          + typeNote[c.type] + (c.quad ? ' · + quadratic' : '') + (c.gap ? ' · has gaps' : ''),
+        rename: e => this.patchCov(c.id, { r: e.target.value }),
+        types: TYPES.map(ty => ({ label: ty.label, pick: () => this.patchCov(c.id, { type: ty.v, quad: ty.v === 'cont' ? c.quad : false }), style: chipBtn(c.type === ty.v) })),
+        quadStyle: chipBtn(c.quad) + (c.type === 'cont' ? '' : ';opacity:.35'),
+        toggleQuad: () => { if (c.type === 'cont') this.patchCov(c.id, { quad: !c.quad }); },
+        gapStyle: chipBtn(c.gap), toggleGap: () => this.patchCov(c.id, { gap: !c.gap }),
+        remove: () => this.delCov(c.id)
+      })) : [],
+      presets: f.type === 'covs' ? Component.PRESETS.filter(p => !a.covs.some(c => c.r === p.r))
+        .map(p => ({ label: p.r, add: () => this.addCov(p.r, p.type) })) : [],
+      add: () => this.addCov(null, 'cont')
+    }));
+
+    const ws = this.warnings().map(w => ({
+      level: w.l === 'risk' ? 'RISK' : 'NOTE', text: w.t,
+      boxStyle: 'display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:var(--radius-md);background:var(--color-surface);border-left:2px solid ' + (w.l === 'risk' ? 'var(--color-accent-400)' : 'var(--color-neutral-700)'),
+      badgeStyle: 'flex:none;font-size:9px;letter-spacing:0.1em;padding:2px 6px;border-radius:3px;margin-top:2px;background:' + (w.l === 'risk' ? 'var(--color-accent-800)' : 'var(--color-neutral-800)') + ';color:' + (w.l === 'risk' ? 'var(--color-accent-100)' : 'var(--color-neutral-300)')
+    }));
+
+    const variant = this.state.variant[st.id] || 'Guided';
+    const owner = (Component.HL[st.id] || {}).tab;
+    const chg = this.diffAll();
+    const tabDefs = [['setup','Setup'],['s0','S0 simulate'],['s1','S1 define'],['s2','S2 fit'],['s3','S3 diagnose'],['s4','S4 interpret'],['s5','S5 predict'],['card','Model card']];
+    const tabs = tabDefs.map(([k, l]) => ({
+      label: l, go: () => this.setState({ tab: k, copied: false }),
+      dotStyle: (chg && chg[k]) ? 'width:5px;height:5px;border-radius:50%;background:var(--color-accent-300);display:inline-block;margin-left:5px;vertical-align:middle;box-shadow:0 0 0 3px color-mix(in srgb, var(--color-accent) 25%, transparent)'
+        : owner === k ? 'width:5px;height:5px;border-radius:50%;background:var(--color-accent);display:inline-block;margin-left:5px;vertical-align:middle' : 'display:none',
+      style: 'display:inline-flex;align-items:center;padding:6px 9px;border:0;border-radius:var(--radius-sm);cursor:pointer;font:inherit;font-size:11.5px;font-family:var(--font-heading);background:' + (this.state.tab === k ? 'color-mix(in srgb, var(--color-accent) 16%, transparent)' : 'transparent') + ';color:' + (this.state.tab === k ? 'var(--color-accent-200)' : 'var(--color-neutral-500)')
+    }));
+    const code = this.codeFor(this.state.tab);
+    const hl = this.highlightMap(st.id, this.state.tab);
+    const chgHere = new Set((chg && chg[this.state.tab]) || []);
+    const codeLines = code.split('\n').map((tx, k) => {
+      const on = hl.flags && hl.flags[k], moved = chgHere.has(k);
+      return { text: tx === '' ? ' ' : tx,
+        style: 'display:block;min-height:1.65em;padding:0 8px 0 6px;margin:0 -8px 0 -6px;border-left:2px solid ' + (moved ? 'var(--color-accent-300)' : on ? 'var(--color-accent)' : 'transparent') + ';background:' + (moved ? 'color-mix(in srgb, var(--color-accent) 30%, transparent)' : on ? 'color-mix(in srgb, var(--color-accent) 13%, transparent)' : 'transparent') };
+    });
+    const chgNote = chg ? 'Your last answer changed ' + Object.keys(chg).map(k =>
+      (k === 'card' ? 'the card' : k.toUpperCase()) + ' (' + chg[k].length + ' line' + (chg[k].length === 1 ? '' : 's') + ')').join(', ') : '';
+    const activeCompare = st.compareKey ? a[st.compareKey] : null;
+    const btn = (kind, disabled) => 'display:inline-flex;align-items:center;justify-content:center;padding:7px 13px;border-radius:var(--radius-md);cursor:' + (disabled ? 'not-allowed' : 'pointer') + ';font:inherit;font-family:var(--font-heading);font-weight:500;font-size:14px;opacity:' + (disabled ? '0.45' : '1') + ';background:transparent;border:1px solid ' + (kind === 'primary' ? 'var(--color-accent)' : 'var(--color-divider)') + ';color:' + (kind === 'primary' ? 'var(--color-accent)' : 'var(--color-text)');
+
+    return {
+      projectName: this.props.projectName ?? 'A joint species distribution model, from scratch',
+      rail: groups, stepKey: st.id,
+      progressStyle: 'height:100%;background:' + acc + ';width:' + Math.round((i + 1) / steps.length * 100) + '%;transition:width .25s ease',
+      progressLabel: 'Step ' + (i + 1) + ' of ' + steps.length,
+      stepBadge: String(i + 1).padStart(2, '0'), groupLabel: st.group, stepTitle: st.title,
+      teach: (this.props.teachingDepth === 'brief' ? st.teach.slice(0, 1) : st.teach).map(x => ({ text: x })),
+      showTeach: !(this.props.teachingDepth === 'off'),
+      plain: st.plain || '', hasPlain: !!st.plain && (this.props.plainSummaries ?? true),
+      cite: this.citeFor(st.id), hasCite: !!this.citeFor(st.id) && this.props.teachingDepth !== 'off',
+      hasVariants: !!st.variants,
+      variantOpts: (st.variants || []).map(v => ({ label: v, checked: variant === v,
+        pick: () => this.setState(s => ({ variant: { ...s.variant, [st.id]: v } })),
+        style: 'padding:4px 12px;border-radius:6px;cursor:pointer;font-size:12px;background:' + (variant === v ? 'color-mix(in srgb, var(--color-accent) 18%, transparent)' : 'transparent') + ';color:' + (variant === v ? 'var(--color-accent-200)' : 'var(--color-neutral-500)') })),
+      showCompare: !!st.variants && variant === 'Compare',
+      compareRows: (st.compare || []).map(r => ({ name: r.name, when: r.when, cost: r.cost, risk: r.risk,
+        nameStyle: 'font-family:ui-monospace,Menlo,monospace;font-size:12px;color:' + (activeCompare === r.v ? acc : 'var(--color-neutral-300)') })),
+      fields, warnings: ws, hasWarnings: (this.props.showRisks ?? true) && ws.length > 0,
+      prev: () => this.go(Math.max(0, i - 1)), next: () => this.go(Math.min(steps.length - 1, i + 1)),
+      atStart: i === 0, atEnd: i === steps.length - 1,
+      backStyle: btn('secondary', i === 0), nextStyle: btn('primary', i === steps.length - 1),
+      footerNote: i === steps.length - 1 ? 'All seven scripts are complete — copy them from the right.' : 'Every answer rewrites the R on the right immediately.',
+      tabs, code, codeLines, showCode: this.state.tab !== 'card', showCard: this.state.tab === 'card',
+      hlNote: chgNote || (hl.count ? hl.count + ' highlighted line' + (hl.count === 1 ? '' : 's') + ' — this step writes them'
+        : owner && owner !== this.state.tab ? 'This step writes ' + (owner === 'setup' ? 'Setup' : owner.toUpperCase()) + ' — open that tab to see where' : ''),
+      hasHlNote: !!(chgNote || hl.count || (owner && owner !== this.state.tab)),
+      cardRows: this.cardRows().map((r, n) => ({ ...r, rowStyle: 'display:flex;gap:12px;padding:7px 2px;align-items:flex-start;border-bottom:1px solid ' + (n % 2 ? 'transparent' : 'color-mix(in srgb, var(--color-text) 6%, transparent)') })),
+      tabHint: this.state.tab === 'card' ? 'Every decision you have locked in — paste into your methods section.'
+        : { setup:'Install the packages and lay out the project folder.', s0:'Fake data with the right columns, so you can run S1–S5 today.',
+            s1:'Defines the model. Runs in seconds.', s2:'The long run. Fit at thin = 1 first.',
+            s3:'Convergence, fit, blocked CV. Gate before S4.', s4:'Variance partitioning, Beta, Omega, gradients.',
+            s5:'Gradients, maps, and comparisons against outside products.' }[this.state.tab],
+      copy: this.copy, copyLabel: this.state.copied ? 'Copied' : 'Copy'
+    };
+  }
+}
+</script>
+</body>
+</html>
