@@ -8,8 +8,9 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- No preconnect hints: the bundler inlines the font faces below into the
+     distributable, and a preconnect would still open a connection to Google
+     at page load, which would break the offline guarantee. -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -397,10 +398,29 @@ class Component extends DCLogic {
   delCov = (id) => this.setState(s => ({ prev: s.a, copied:false,
     a: { ...s.a, covs: s.a.covs.filter(c => c.id !== id) } }));
 
+  // Sanity floors for the numeric fields. Without them a cleared box reads
+  // as 0 and produces R that cannot run: rarePrev = 0 makes qnorm(0) = -Inf
+  // in S0 and every simulated Y turns into NA, thin = 0 stops sampleMcmc.
+  static BOUNDS = {
+    nUnits:[1, 1e6], nGroups:[1, 1e6], nTimes:[1, 1e4],
+    rarePrev:[0.1, 100], commonPrev:[0.1, 100], nfMax:[1, 50],
+    samples:[1, 1e6], thin:[1, 1e5], chains:[1, 64], transientMult:[1, 1e5],
+    rhat:[1, 2], ess:[1, 1e6], nfolds:[2, 100]
+  };
+  static clampNum(k, v) {
+    const b = Component.BOUNDS[k];
+    if (!b) return v;
+    if (!Number.isFinite(v)) return b[0];
+    return Math.min(b[1], Math.max(b[0], v));
+  }
+
   // ── derived ─────────────────────────────────────────────────────────
-  // Anything that becomes an R identifier or a CSV column name has to
-  // survive read.csv()'s check.names round-trip, so it is sanitised here
-  // rather than trusted from the text field.
+  // Anything that becomes an R identifier or a CSV column name is sanitised
+  // here rather than trusted from the text field. NOTE: this maps illegal
+  // characters to "_", whereas read.csv()'s default check.names uses
+  // make.names(), which maps them to ".". The two do not agree, so every
+  // generated read.csv() passes check.names = FALSE and the column names in
+  // the file are used verbatim.
   static rn(s) {
     let x = String(s == null ? '' : s).trim()
       .replace(/[^A-Za-z0-9._]+/g, '_').replace(/_{2,}/g, '_').replace(/^_+|_+$/g, '');
@@ -428,6 +448,12 @@ class Component extends DCLogic {
   // must be derived from that order, never from the state array.
   ranOrder() { return ['sample','group','time'].filter(x => this.state.a.ranLevels.includes(x)); }
   ranIndex(name) { return this.ranOrder().indexOf(name) + 1; }
+  // The level Omega[[1]] / computeAssociations()[[1]] actually refers to.
+  // Derived from the build order for the same reason as ranIndex(): reading
+  // state.a.ranLevels[0] returns whichever box the user happened to tick
+  // first, which is not the level S1 emits first.
+  firstLevel() { return this.ranOrder()[0] || null; }
+  levelName(k) { return k === 'sample' ? this.unit() : k === 'group' ? this.gcol() : k === 'time' ? this.tcol() : null; }
 
   withA(a, fn) {
     const cur = this.state.a; this.state.a = a;
@@ -949,6 +975,21 @@ class Component extends DCLogic {
   // ── R code generation ───────────────────────────────────────────────
   cmt(s) { return (this.props.codeComments === 'minimal') ? null : s; }
   distr() { return { pa:'probit', counts:'lognormal poisson', normal:'normal', hurdle:'probit' }[this.state.a.response]; }
+  // Which elements evaluateModelFit() actually returns depends on the
+  // LIKELIHOOD, not on the response type the user picked. Verified against
+  // Hmsc/R/evaluateModelFit.R: R2 is populated only for distr code 1
+  // (normal); probit (2) yields AUC + TjurR2; poisson and lognormal poisson
+  // both map to code 3 (Hmsc/R/Hmsc.R) and yield SR2 + the O./C. family.
+  // RMSE is the only element returned for every likelihood.
+  // Keying this off a.response instead put r2 = MF$R2 into a hurdle script,
+  // whose primary model is probit, and MF$R2 is NULL there.
+  fitMetric() { return { probit:'AUC', normal:'R2', 'lognormal poisson':'SR2' }[this.distr()] || 'RMSE'; }
+  fitCols() {
+    const d = this.distr();
+    if (d === 'probit') return '                  tjurR2 = round(MF$TjurR2, 3), auc = round(MF$AUC, 3))';
+    if (d === 'normal') return '                  r2 = round(MF$R2, 3), rmse = round(MF$RMSE, 3))';
+    return '                  sr2 = round(MF$SR2, 3), rmse = round(MF$RMSE, 3))';
+  }
   dropped(c) {
     const a = this.state.a;
     return c.gap && (a.missHandling === 'drop' || a.missHandling === 'strat');
@@ -1065,7 +1106,23 @@ class Component extends DCLogic {
       this.cmt('#  2. because you know the true parameters, you can check whether the'),
       this.cmt('#     model recovers them (the parameter-recovery test in S3).'),
       this.cmt('# Delete this script once the real file exists.'),
-      '', 'set.seed(20260727)', 'dir.create("data", showWarnings = FALSE)', '',
+      '',
+      ...(a.response !== 'pa' ? [
+        '# ── THIS SIMULATOR ONLY WRITES PRESENCE-ABSENCE ────────────────────',
+        '#   You selected "' + { counts:'individuals counted', hurdle:'hurdle', normal:'continuous biomass / cover' }[a.response] + '", so S1 will build the model with',
+        '#   distr = "' + this.distr() + '". The truth below thresholds a latent variable at',
+        '#   zero and writes 0/1 columns, which does NOT match that likelihood:',
+        '#     - counts  : a Poisson likelihood would be fitted to binary data;',
+        '#     - hurdle  : the abundance half reduces to log(1) = 0 everywhere;',
+        '#     - normal  : the response has two distinct values.',
+        '#   Rather than write a file that quietly misrepresents your design,',
+        '#   this halts. Either simulate presence-absence (set the response to',
+        '#   detection / non-detection) and use S0 purely as a pipeline test, or',
+        '#   supply your own simulated file with the columns the contract in S1',
+        '#   lists. Nothing below has been validated for non-binary responses.',
+        'stop("S0 simulates presence-absence only; response is set to \\"' + a.response + '\\" (distr = \\"' + this.distr() + '\\").")',
+        ''] : []),
+      'set.seed(20260727)', 'dir.create("data", showWarnings = FALSE)', '',
       'n      <- ' + a.nUnits + '   ' + (this.cmt('# ' + this.unit() + 's') || ''),
       'ngroup <- ' + a.nGroups + '   ' + (this.cmt('# ' + g + 's') || ''),
       'ntime  <- ' + a.nTimes,
@@ -1137,8 +1194,13 @@ class Component extends DCLogic {
       '', 'library(Hmsc)', a.phylo !== 'none' ? 'library(ape)' : null, 'set.seed(20260726)', '',
       'dir.create("models", showWarnings = FALSE)', '',
       '# 1 · Data ---------------------------------------------------------',
-      'da <- read.csv("' + a.dataFile + '", stringsAsFactors = FALSE)',
-      this.cmt('# one row per ' + this.unit() + ' (n \u2248 ' + a.nUnits + ')'), '',
+      'da <- read.csv("' + a.dataFile + '", stringsAsFactors = FALSE,',
+      '               check.names = FALSE)',
+      this.cmt('# one row per ' + this.unit() + ' (n \u2248 ' + a.nUnits + ')'),
+      this.cmt('# check.names = FALSE keeps your header exactly as written. With the'),
+      this.cmt('# default, make.names() rewrites anything illegal to "." \u2014 so a column'),
+      this.cmt('# called "canopy cover" arrives as canopy.cover while the contract'),
+      this.cmt('# below asks for canopy_cover, and a file that is fine fails to load.'), '',
       'sp <- c(' + sp.map(s => '"' + s + '"').join(',\n        ') + ')', '',
       '# Data contract \u2014 fail loudly and early --------------------------------',
       this.cmt('# Without this, a renamed column surfaces three scripts later as an'),
@@ -1246,7 +1308,8 @@ class Component extends DCLogic {
       rl.push(t + ' = rL.' + t);
     }
     if (a.traits !== 'none') push('# 5 · Traits -------------------------------------------------------',
-      'TrData <- read.csv("data/traits.csv", row.names = 1)[sp, , drop = FALSE]',
+      'TrData <- read.csv("data/traits.csv", row.names = 1,',
+      '                   check.names = FALSE)[sp, , drop = FALSE]',
       this.cmt('#   rows in the SAME order as the columns of Y \u2014 the [sp, ] does that'),
       'TrFormula <- ~ ' + (a.traits === 'shrink' ? 'trait_1' : 'trait_1 + trait_2 + trait_3'), '');
     if (a.phylo !== 'none') push('# ' + (a.traits !== 'none' ? '6' : '5') + ' · Phylogeny ------------------------------------------------',
@@ -1276,7 +1339,10 @@ class Component extends DCLogic {
       rl.length ? 'str(list(' + rl.join(', ') + '), max.level = 2)' : null,
       '', 'saveRDS(m, "models/m_unfitted.rds")');
     if (a.response === 'hurdle') push('', '# Hurdle: second model on presence-only rows -------------------------',
-      'pres <- Y > 0', 'Yab <- as.matrix(da[, sp]); Yab[!pres] <- NA; Yab <- log(Yab)',
+      'pres <- !is.na(Y) & Y > 0   ' + (this.cmt('# NA must not reach the subscript below') || ''),
+      this.cmt('#   Y > 0 alone propagates NA, and R refuses an NA subscript in an'),
+      this.cmt('#   assignment ("NAs are not allowed in subscripted assignments").'),
+      'Yab <- as.matrix(da[, sp]); Yab[!pres] <- NA; Yab <- log(Yab)',
       'm.ab <- Hmsc(Y = Yab, XData = XData, XFormula = XFormula,',
       rl.length ? '             studyDesign = studyDesign, ranLevels = list(' + rl.join(', ') + '),' : null,
       '             distr = "normal")', 'saveRDS(m.ab, "models/m_unfitted_abundance.rds")');
@@ -1409,7 +1475,10 @@ class Component extends DCLogic {
       'preds <- computePredictedValues(m, expected = TRUE' + upd + ')',
       'MF    <- evaluateModelFit(hM = m, predY = preds)',
       'fit <- data.frame(species = colnames(m$Y),',
-      a.response === 'pa' ? '                  tjurR2 = round(MF$TjurR2, 3), auc = round(MF$AUC, 3))' : '                  r2 = round(MF$R2, 3), rmse = round(MF$RMSE, 3))',
+      this.fitCols(),
+      this.cmt('#   These are the elements evaluateModelFit() returns for distr ='),
+      this.cmt('#   "' + this.distr() + '". Asking for one it does not return gives NULL,'),
+      this.cmt('#   and data.frame() then fails on the row count rather than warning.'),
       'print(fit)', '',
       this.cmt('# does the model reproduce prevalence and richness?'),
       'ppc <- apply(preds, c(1, 2), mean)',
@@ -1430,7 +1499,7 @@ class Component extends DCLogic {
       'MF.t   <- evaluateModelFit(hM = m, predY = cv.t)', '');
     if ((a.cv === 'group' || a.cv === 'time' || a.cv === 'both') && !a.ranLevels.length) push(this.cmt('# Blocked folds need the grouping column in studyDesign \u2014 add the'),
       this.cmt('# corresponding random level in S1 first.'), '');
-    const M = a.response === 'pa' ? 'AUC' : 'R2';
+    const M = this.fitMetric();
     if ((a.cvExtras || []).includes('cond')) {
       if (!a.ranLevels.length) push(this.cmt('# Conditional CV is selected but there are no random levels, so there'),
         this.cmt('# is no Omega for the other species to inform anything through. Skipped.'), '');
@@ -1472,12 +1541,12 @@ class Component extends DCLogic {
       '# 4 · Is Omega itself stable? ---------------------------------------',
       this.cmt('# an association that vanishes when one ' + g + ' is withheld is not a finding'),
       a.ranLevels.length ? 'assoc.full <- computeAssociations(m)[[1]]$mean' : this.cmt('# no random levels \u2014 no association matrix exists'), '');
-    if (a.ranLevels.length && a.ranLevels[0] !== 'sample') push('# 5 · Parameter recovery ------------------------------------------------',
+    if (a.ranLevels.length && this.firstLevel() !== 'sample') push('# 5 · Parameter recovery ------------------------------------------------',
       this.cmt('# SKIPPED. S0 simulates its shared latent factor per ROW, so the truth'),
-      this.cmt('# it saves is a ' + this.unit() + '-level Omega. Your first random level is'),
-      this.cmt('# ' + (a.ranLevels[0] === 'group' ? g : t) + ', so computeAssociations(m)[[1]] is not comparable to it.'),
+      this.cmt('# it saves is a ' + this.unit() + '-level Omega. The first level S1 builds is'),
+      this.cmt('# ' + this.levelName(this.firstLevel()) + ', so computeAssociations(m)[[1]] is not comparable to it.'),
       this.cmt('# Add the ' + this.unit() + '-level random effect to run the recovery test.'));
-    if (a.ranLevels[0] === 'sample') push('# 5 · Parameter recovery (simulated data only) -------------------------',
+    if (this.firstLevel() === 'sample') push('# 5 · Parameter recovery (simulated data only) -------------------------',
       this.cmt('# Runs only if S0 wrote data/truth.rds. Latent factors are identified'),
       this.cmt('# only up to sign and rotation, so the fitted Lambda cannot be'),
       this.cmt('# correlated against the true one. Omega = t(Lambda) %*% Lambda is'),
@@ -1564,7 +1633,10 @@ class Component extends DCLogic {
       this.cmt('# than the modelled predictors explain. A statistical claim, not a'),
       this.cmt('# demonstrated interaction: it may be a shared unmeasured driver.'),
       'OmegaCor <- computeAssociations(m)',
-      'lvl <- 1   ' + (this.cmt('# ' + (a.ranLevels[0] === 'sample' ? this.unit() : a.ranLevels[0] === 'group' ? this.gcol() : this.tcol()) + '-level associations') || ''),
+      'lvl <- 1   ' + (this.cmt('# ' + this.levelName(this.firstLevel()) + '-level associations') || ''),
+      this.cmt('#   [[1]] is the FIRST level in the ranLevels list S1 builds, which is'),
+      this.cmt('#   always ordered ' + this.ranOrder().map(k => this.levelName(k)).join(' -> ') + ' regardless of the order you'),
+      this.cmt('#   ticked the boxes in. Raise lvl to read a different level.'),
       'sup <- ((OmegaCor[[lvl]]$support > 0.95) +',
       '        (OmegaCor[[lvl]]$support < 0.05) > 0) * OmegaCor[[lvl]]$mean',
       'fig("s4_associations.pdf",',
@@ -1682,7 +1754,7 @@ class Component extends DCLogic {
         if (k === 'time') { sdCols.push('  ' + t.padEnd(6) + ' = factor(grid$' + t + ', levels = levels(m$studyDesign$' + t + '))'); rlCols.push(t + ' = m$ranLevels$' + t); }
       });
       push('# Prediction grid ----------------------------------------------------',
-        'grid <- read.csv("data/grid.csv")   ' + (this.cmt('# lon, lat, cell' + (lv.includes('time') ? ', ' + t : '') + ' + every covariate in XFormula') || ''),
+        'grid <- read.csv("data/grid.csv", check.names = FALSE)   ' + (this.cmt('# lon, lat, cell' + (lv.includes('time') ? ', ' + t : '') + ' + every covariate in XFormula') || ''),
         a.spatial !== 'none' && lv.includes('group') ? 'xy.g <- as.matrix(grid[, c("lon", "lat")]); rownames(xy.g) <- grid$cell' : null,
         a.spatial !== 'none' && lv.includes('group') ? 'rL.g <- HmscRandomLevel(sData = xy.g)' : null,
         this.cmt('# studyDesign for new units must carry a column for EVERY random level'),
@@ -1797,7 +1869,8 @@ class Component extends DCLogic {
     add('Traits', { none:'None', shrink:'1–2, shrinkage only', full:'Full trait model' }[a.traits]);
     add('Phylogeny', { none:'None', tax:'Taxonomic tree', tree:'Dated phylogeny' }[a.phylo]);
     add('Random levels', a.ranLevels.map(r => r === 'sample' ? u : r === 'group' ? g : t).join(', ') || '— none —');
-    add('Omega defined at', a.ranLevels.includes('sample') ? 'the ' + u + ' — co-occurrence within one row' : (a.ranLevels[0] ? (a.ranLevels[0] === 'group' ? g : t) : 'nothing — no random level'));
+    add('Omega defined at', this.firstLevel() === 'sample' ? 'the ' + u + ' — co-occurrence within one row'
+      : (this.firstLevel() ? 'the ' + this.levelName(this.firstLevel()) : 'nothing — no random level'));
     add(g + ' structure', { none:'Unstructured', spatial:'Full spatial GP', gpp:'GPP (knots)', nngp:'NNGP' }[a.spatial]);
     add(t, { random:'Random level only', fixed:'Fixed factor', trend:'Centred linear trend + random level' }[a.timeMode]);
     add('Latent factors', 'nfMax = ' + a.nfMax);
