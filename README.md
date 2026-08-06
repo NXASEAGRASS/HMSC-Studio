@@ -1,112 +1,178 @@
-HMSC Studio
-Interactive web interface for Hierarchical Modelling of Species Communities (HMSC)
+# HMSC Studio
 
+**A tutorial for the specification decisions an HMSC analysis requires. It does not fit
+models and performs no statistical computation — it writes the R code for you to run
+yourself.**
 
-**Author:** Nicki Adle 
-**Email:** nxa1284@miami.edu 
-**Affiliation:** University of Miami, Rosenstiel School of Marine, Atmospheric and Earth Science 
-**Status:** 🔬 Early development — seeking expert review
+You answer questions about your data and your study design on the left; a complete,
+runnable Hmsc pipeline rewrites itself on the right as you go. Every step explains the
+choice you are making, what it costs, how it can fail, and where the claim comes from in
+Ovaskainen & Abrego (2020), *Joint Species Distribution Modelling*.
 
-An interactive web interface for exploring and visualizing results from Hierarchical Modelling of Species Communities (HMSC).
+## Status
 
----
+Early development, and not yet validated in the sense that matters. Read the
+[Verification](#verification) section before relying on any of the guidance. What is
+being done about it is described there too, including which claims are backed by a
+citation, which are backed by a test, and which are currently backed by neither.
 
-## Important Note
+## Why it exists
 
-This interface is in **early development** and has **not yet been validated** against the official HMSC framework. Before using this tool for research or publication, please carefully review the implementation and discuss it with domain experts.
+There are four layers between an ecological question and a fitted model:
 
-The code and underlying assumptions are provided as-is for community feedback and collaborative development.
+| Layer | Question | Served by |
+|---|---|---|
+| Understand | What is a latent factor? What does Omega mean? | Ovaskainen & Abrego (2020), the methods papers |
+| **Specify** | **Which random levels? Which likelihood? What does each choice cost, and how does it fail?** | **this tool** |
+| Operate | Load data, set parameters, run, export, compare | the Hmsc vignettes; JSDM Studio |
+| Compute | MCMC and the arithmetic | the Hmsc R package |
 
----
+A parameter panel lets you set a value; it does not tell you which value, why, or what it
+costs if you are wrong. The official vignettes are worked examples: they demonstrate one
+path through the specification layer without presenting the alternatives or their
+consequences. That gap is what this tool is for.
 
-## What is HMSC?
+## Out of scope
 
-[HMSC](https://github.com/hmsc-r/HMSC) is a Bayesian framework for Joint Species Distribution Modelling (JSDM). It models species communities as a function of environmental covariates, species traits, and phylogenetic relationships, while capturing biotic interactions and accounting for spatial/temporal dependencies.
+The following are deliberate non-goals, and requests for them will be declined:
 
-This interface provides an interactive way to explore HMSC model outputs and predictions.
+- fitting models in the browser (webR, Shiny, any backend)
+- engines other than Hmsc (GJAM, sjSDM, spOccupancy, boral, …)
+- cross-model comparison or benchmarking
+- diagnostic reporting, result packaging, or a full reproducible-workflow layer
+- becoming an R package
 
----
+These are the scope of **[JSDM Studio](https://github.com/gujiqi/JSDM_Studio)**, a
+separate and more advanced project by Jiqi Gu in Otso Ovaskainen's group at Jyväskylä.
+It is a multi-engine reproducible workflow environment with model-specific data checking,
+parameter panels, standardized outputs, script export, ZIP packaging, cross-model
+benchmarking and a desktop installer. Duplicating it would be redundant. The two projects
+are complementary because their scopes differ: JSDM Studio operates the workflow, this
+tutorial covers the decisions you make before you start it.
 
-## How to Use
+## What it produces
 
-1. **Download:** `HMSC_Studio__standalone_-5.html`
-2. **Open:** Double-click the file or open it in your web browser (Chrome, Firefox, Safari, or Edge)
-3. **Explore:** All functionality runs locally in your browser — no installation, server, or R needed
+Seven R scripts, designed to be run in order and to hand files to each other:
 
-## Features
+| Script | Role |
+|---|---|
+| `setup` | package installation and session check |
+| `S0` | simulate a dataset with known truth (optional, for validating the pipeline) |
+| `S1` | define the unfitted Hmsc object — data contract, X, study design, random levels |
+| `S2` | the long MCMC run |
+| `S3` | convergence diagnostics and cross-validation — nothing downstream is valid until this passes |
+| `S4` | variance partitioning, Beta/Gamma/Omega, model fit |
+| `S5` | predictions and gradients |
 
-- Interactive visualization of [describe what users see]
-- Standalone HTML — works offline, no dependencies
+The generated code is opinionated but explicit: it defaults to presence–absence probit, a
+unit-level random effect and Hmsc's own priors, and says so at each point rather than
+hiding it. Where a choice cannot be defaulted safely — custom priors, multiple imputation
+— the emitted script calls `stop()` rather than letting Hmsc quietly substitute its own
+defaults while your methods section claims otherwise.
 
-## Requirements
+## Running it
 
-- A modern web browser (Chrome, Firefox, Safari, or Edge)
-- No installation, server, or R package required
+Download **`hmsc-studio.html`** and open it in any browser. No install, no server, no
+internet: the runtime and fonts are embedded in the file. R is needed only to run the
+scripts it writes, not to use the tutorial.
 
----
+## Editing the source
 
-## Feedback Requested
+`hmsc-studio.dc.html` is the source. It is a single self-contained component — markup,
+logic class and prop metadata in one file — which opens directly in a browser alongside
+`support.js`.
 
-**We actively welcome feedback on:**
+```
+hmsc-studio.dc.html   source
+support.js            runtime it loads
+hmsc-studio.html      built single-file distributable
+```
 
-- **Scientific validity** — Is the statistical implementation correct? Are the underlying assumptions sound?
-- **Methodological choices** — Do you have concerns about how HMSC is being applied?
-- **User experience** — What's confusing? What's missing? How could the interface be clearer?
-- **Edge cases** — What breaks or behaves unexpectedly?
+To rebuild the distributable after editing, inline `hmsc-studio.dc.html` and its one local
+dependency (`support.js`) into a single document.
 
-If you have expertise in species distribution modeling, HMSC, Bayesian statistics, or joint species modeling, **please reach out.** This tool needs validation from domain experts before it can be used with confidence.
+## Verification
 
----
+Two kinds of claim are made in this interface, and they need different evidence.
 
-## 📧 How to Share Feedback
+**Sourced claims** — e.g. "Omega is assumed constant across environmental conditions";
+"a1 does not affect the correlation structure of Omega, only its diagonal variances". These
+are established in the literature, and the justification is a citation, not an experiment.
+Every step in the tutorial carries a source reference, displayed in the interface next to
+the guidance it supports. Four of the nineteen steps state explicitly that no citation
+exists — that the advice is craft, judgement, or general practice rather than a published
+result — and they say so rather than borrowing authority from an unrelated reference.
+Precision varies: seven references are page-, equation- or figure-level, eight are section-
+or chapter-level. Tightening the second group is open work.
 
-**For scientific or security concerns:**  
-Please see [SECURITY.md](./SECURITY.md) for how to report issues privately.
+**Consequence claims** — e.g. "if you put the latent factors at the site level, you will
+not see set-level associations". These are falsifiable predictions about what happens when
+a user follows the guidance, and a citation cannot establish them. The justification is a
+property test: simulate data with a known property, follow the guidance, assert the
+predicted outcome. `property_tests.R` implements four of these and specifies five more.
+The oracle is the simulation truth.
 
-**For general feedback and suggestions:**  
-Open an issue on this repository or email directly.
+**On testing against the vignettes.** The guidance here was assembled from the Hmsc
+vignettes and book, so agreement with them confirms transcription, not correctness — the
+equivalent of evaluating a model on its training data. Vignette comparisons are used as
+regression tests, to catch breakage after changes, and are not evidence that the advice is
+right. The valid oracles are configurations the vignettes do not contain, simulated data
+with known parameters, and independent expert review.
 
----
+### What has actually been checked
 
-## About HMSC
+- **Code generation parses.** 203 generated scripts, spanning 29 distinct paths through
+  the tutorial — every response type, both phylogeny modes, all four spatial methods, all
+  four missing-data strategies, hurdle and stratified secondary models, conditional
+  cross-validation, and the random-level orderings — parse without error under R 4.3.3.
+  Parsing is not execution: it proves the emitted R is syntactically valid, not that it
+  produces correct results on data.
+- **The distributable is genuinely offline.** All ten bundled resources — the runtime,
+  React, ReactDOM and seven font files — are embedded in `hmsc-studio.html`. It makes no
+  network requests.
+- **The S0 simulation is verified numerically.** Prevalence targeting is exact to ~0.002
+  at n = 200,000, and the residual correlation it implies is the exact quantity S3 checks
+  the fitted Omega against.
 
-To learn more about the HMSC framework:
-- [HMSC GitHub Repository](https://github.com/hmsc-r/HMSC)
-- [University of Helsinki HMSC Research Group](https://www.helsinki.fi/en/researchgroups/statistical-ecology/software/hmsc)
+### Known limits, stated plainly
 
-**Key papers:**
-- Ovaskainen, O., & Abrego, N. (2020). Joint species distribution modelling. *Cambridge University Press.*
-- Tikhonov, G., et al. (2020). Computationally efficient joint species distribution modeling of large-scale spatial data. *Methods in Ecology and Evolution*, 11(10), 1440–1448.
-- Ovaskainen, O., Roy, D. B., Fox, R., & Anderson, B. J. (2017). Uncovering hidden spatial structure in species communities with spatially explicit joint species distribution models. *Methods in Ecology and Evolution*, 7, 428–436.
+- The property tests have been written but not yet run at publication settings. No
+  consequence claim in this interface should currently be treated as tested.
+- The runtime estimate is a crude scaling from your dimensions, not a benchmark.
+- The "~15 detections" floor for a rare species is a judgement call, not a published
+  threshold, and is labelled as such in the app.
+- Three cited works — Roberts et al. (2017), Hirzel et al. (2006), Vehtari et al. (2021) —
+  have not been checked against source.
+- No generated script has been executed end to end against real or simulated data.
 
----
+## Reference
+
+Ovaskainen, O. & Abrego, N. (2020). *Joint Species Distribution Modelling: With
+Applications in R*. Cambridge University Press.
+
+Tikhonov, G., Opedal, Ø. H., Abrego, N., Lehikoinen, A., de Jonge, M. M. J., Oksanen, J. &
+Ovaskainen, O. (2020). Joint species distribution modelling with the R-package Hmsc.
+*Methods in Ecology and Evolution* 11(3), 442–447.
+
+Ovaskainen, O., Roy, D. B., Fox, R. & Anderson, B. J. (2016). Uncovering hidden spatial
+structure in species communities with spatially explicit joint species distribution models.
+*Methods in Ecology and Evolution* 7(4), 428–436.
+
+## Author
+
+Nicki Adle · MS student, Marine Biology and Ecology · University of Miami, Rosenstiel
+School of Marine, Atmospheric and Earth Science · nxa1284@miami.edu
+
+Built while learning HMSC for a thesis on residual interspecific association structure in
+the Biscayne Bay shark community.
+
+## Feedback
+
+Corrections to the statistical guidance are the most valuable thing you can offer,
+particularly where a claim is unsourced or a consequence claim is untested. Open an issue
+or email directly. For anything you would rather raise privately, see
+[SECURITY.md](./SECURITY.md).
 
 ## License
 
-MIT License — see file for details.
-
-This means you're welcome to use, modify, and build on this tool. Attribution is appreciated but not legally required.
-
----
-
-## Contributing
-
-Found a bug? Have a suggestion? Want to improve the interface?
-
-Please open an issue describing:
-- What you were trying to do
-- What happened
-- What you expected to happen
-- Any error messages or screenshots
-
-Pull requests are also welcome for improvements.
-
----
-
-## Acknowledgments
-
-This project builds on the excellent work of the HMSC development team. Thanks to Otso Ovaskainen, Gleb Tikhonov, and collaborators for developing the HMSC framework and making it open source.
-
----
-
-**Questions?** Email nxa1284@miami.edu or open an issue on this repository.
+MIT — see [LICENSE](./LICENSE).

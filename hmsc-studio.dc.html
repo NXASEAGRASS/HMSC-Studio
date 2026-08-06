@@ -422,6 +422,12 @@ class Component extends DCLogic {
   gcol() { return Component.rn(this.state.a.groupCol) || 'site'; }
   tcol() { return Component.rn(this.state.a.timeCol) || 'year'; }
   hasGroup() { return this.state.a.ranLevels.includes('group'); }
+  // 1-based position of a random level in the list S1 actually builds.
+  // state.a.ranLevels is in CLICK order (toggle appends), but codeS1 emits
+  // ranLevels in the fixed order unit -> group -> time, so the coda index
+  // must be derived from that order, never from the state array.
+  ranOrder() { return ['sample','group','time'].filter(x => this.state.a.ranLevels.includes(x)); }
+  ranIndex(name) { return this.ranOrder().indexOf(name) + 1; }
 
   withA(a, fn) {
     const cur = this.state.a; this.state.a = a;
@@ -1180,7 +1186,6 @@ class Component extends DCLogic {
       const out = [];
       live.forEach(c => {
         if (!sub && this.dropped(c)) return;
-        if (sub && false) return;
         const pad = c.r.length < 12 ? c.r.padEnd(12) : c.r;
         if (c.type === 'factor') out.push('  ' + pad + ' = as.factor(' + src + '$' + c.r + ')');
         else out.push('  ' + pad + ' = ' + src + '$' + c.r);
@@ -1381,7 +1386,7 @@ class Component extends DCLogic {
       'd <- rbind(chk(post$Beta,  "Beta"),',
       a.ranLevels.length ? '           chk(post$Omega[[1]], "Omega"),' : null,
       a.traits !== 'none' ? '           chk(post$Gamma, "Gamma"),' : null,
-      (a.spatial !== 'none' && a.ranLevels.includes('group')) ? '           chk(post$Alpha[[' + (a.ranLevels.indexOf('group') + 1) + ']], "Alpha"),   ' + (this.cmt('# [[k]] = the ' + g + ' level, in ranLevels order') || '') : null,
+      (a.spatial !== 'none' && a.ranLevels.includes('group')) ? '           chk(post$Alpha[[' + this.ranIndex('group') + ']], "Alpha"),   ' + (this.cmt('# [[k]] = the ' + g + ' level (ranLevels order: ' + this.ranOrder().join(', ') + ')') || '') : null,
       '           NULL)', '',
       this.cmt('# worst offenders \u2014 these tell you what to fix'),
       'head(d[order(-d$rhat), ], 10)', '',
@@ -1620,8 +1625,9 @@ class Component extends DCLogic {
     if (o.includes('spatial') && a.spatial !== 'none' && a.ranLevels.includes('group')) push('# Spatial scale of the latent factors -----------------------------------',
       this.cmt('# alpha = the distance at which shared latent structure decays.'),
       this.cmt('# Alpha lives on the coda object, indexed by random level in the same'),
-      this.cmt('# order as ranLevels \u2014 [[' + (a.ranLevels.indexOf('group') + 1) + ']] is the ' + this.gcol() + ' level here.'),
-      'alpha <- convertToCodaObject(m)$Alpha[[' + (a.ranLevels.indexOf('group') + 1) + ']]',
+      this.cmt('# order as ranLevels \u2014 [[' + this.ranIndex('group') + ']] is the ' + this.gcol() + ' level here'),
+      this.cmt('#   (ranLevels order in S1: ' + this.ranOrder().join(', ') + ').'),
+      'alpha <- convertToCodaObject(m)$Alpha[[' + this.ranIndex('group') + ']]',
       'summary(alpha)', 'fig("s4_alpha.pdf", plot(alpha), h = 9)', '');
     if (o.includes('fit')) push('# Fit summary table ------------------------------------------------------',
       'd3 <- readRDS("models/s3_diagnostics.rds")',
