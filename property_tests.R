@@ -11,12 +11,17 @@
 # truth, not the vignettes, so this is not circular.
 #
 # Run: source("property_tests.R"); run_all()
-# Requires: Hmsc, testthat, MASS
+# Requires: Hmsc, testthat   (coda arrives with Hmsc, which Depends on it)
+#
+# Caveats that apply to every result below, stated here rather than left to
+# be inferred: each test runs at ONE seed, so a pass is a single observation
+# and not a rate; the MCMC settings are development settings, and fit_hmsc()
+# warns rather than stops when the chains have not converged; and test 4
+# asserts only a direction, with no margin.
 # =====================================================================
 
-library(Hmsc)
+library(Hmsc)      # Depends: coda, so gelman.diag() below is attached with it
 library(testthat)
-library(MASS)
 
 # Small settings for development; raise before making any claim publicly.
 MCMC <- list(thin = 5, samples = 300, transient = 300, nChains = 2)
@@ -24,8 +29,17 @@ MCMC <- list(thin = 5, samples = 300, transient = 300, nChains = 2)
 fit_hmsc <- function(Y, XData, XFormula, studyDesign, ranLevels) {
   m <- Hmsc(Y = Y, XData = XData, XFormula = XFormula, distr = "probit",
             studyDesign = studyDesign, ranLevels = ranLevels)
-  sampleMcmc(m, thin = MCMC$thin, samples = MCMC$samples,
-             transient = MCMC$transient, nChains = MCMC$nChains, verbose = 0)
+  m <- sampleMcmc(m, thin = MCMC$thin, samples = MCMC$samples,
+                  transient = MCMC$transient, nChains = MCMC$nChains,
+                  verbose = 0)
+  # An assertion made on a chain that has not converged is not evidence about
+  # the claim; it is evidence about the sampler. This does not stop the test —
+  # at the development settings above most of these will trip — but it makes
+  # the weakness visible on every run instead of leaving it implicit.
+  if (!converged(m)) warning("chains not converged at the current MCMC ",
+                             "settings — treat this result as indicative only",
+                             call. = FALSE)
+  m
 }
 
 # Mean absolute off-diagonal association at a given random level
@@ -160,13 +174,22 @@ test_effort_absorbs <- function() {
   sd_ <- data.frame(unit = as.factor(1:n))
   rl  <- list(unit = HmscRandomLevel(units = sd_$unit))
 
+  # log(effort), not raw effort: that is the term the Studio actually writes
+  # into XFormula for a covariate marked as effort, and the claim under test
+  # is a claim about the Studio's guidance, so the test has to use the form
+  # the guidance produces.
   m_no  <- fit_hmsc(Y, data.frame(x1 = x1), ~x1, sd_, rl)
   m_yes <- fit_hmsc(Y, data.frame(x1 = x1, effort = effort),
-                    ~x1 + effort, sd_, rl)
+                    ~x1 + log(effort), sd_, rl)
 
   a_no <- mean_assoc(m_no); a_yes <- mean_assoc(m_yes)
-  cat(sprintf("  effort omitted = %.3f | effort included = %.3f\n",
-              a_no, a_yes))
+  cat(sprintf("  effort omitted = %.3f | effort included = %.3f  (ratio %.2f)\n",
+              a_no, a_yes, a_yes / a_no))
+  # WEAKEST ASSERTION IN THIS FILE. Tests 1-3 demand a factor of two; this one
+  # only demands a direction, so it can pass on noise when the true effect is
+  # small. Choosing a margin means choosing how large an effect counts as the
+  # guidance being right, which is a judgement about the ecology and not a
+  # coding decision — it is deliberately left open rather than invented here.
   expect_lt(a_yes, a_no)
   invisible(list(no = a_no, yes = a_yes))
 }
@@ -202,9 +225,31 @@ run_all <- function() {
                 "2 Missing covariate -> assoc"      = test_missing_covariate,
                 "3 Including covariate removes it"  = test_covariate_removes_assoc,
                 "4 Effort absorbs detection assoc"  = test_effort_absorbs)
+  status <- character()
   for (nm in names(tests)) {
     cat("\n---", nm, "---\n")
-    res <- try(tests[[nm]](), silent = TRUE)
-    cat(if (inherits(res, "try-error")) "  FAIL\n" else "  PASS\n")
+    # Report WHY it failed. try(silent = TRUE) discarded the condition, which
+    # made "the claim is false" and "Hmsc errored" look identical from the
+    # console — and only one of those says anything about the guidance.
+    warns <- character()
+    res <- withCallingHandlers(
+      tryCatch({ tests[[nm]](); "PASS" },
+        error = function(e) {
+          kind <- if (inherits(e, "expectation_failure"))
+                    "FAIL (assertion)" else "ERROR (did not run)"
+          cat("  ", kind, ": ", conditionMessage(e), "\n", sep = "")
+          kind
+        }),
+      warning = function(w) {
+        warns <<- c(warns, conditionMessage(w))
+        invokeRestart("muffleWarning")   # collect, do not abort or re-run
+      })
+    for (wm in unique(warns)) cat("  warning: ", wm, "\n", sep = "")
+    if (res == "PASS" && length(warns)) res <- "PASS (with warnings)"
+    cat("  ", res, "\n", sep = "")
+    status[nm] <- res
   }
+  cat("\n", sum(startsWith(status, "PASS")), " of ", length(status),
+      " passed\n", sep = "")
+  invisible(status)
 }
